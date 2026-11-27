@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>สรุป Node.js และ Vue.js</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Mitr:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: study notebook. Sticky chapter rail on the left (desktop), sticky top bar with dropdown (phone); each chapter = one section built from diagrams first, prose second. */
+:root{
+  --bg:#f2f4f7; --surface:#ffffff; --surface2:#e8ecf2; --ink:#18202c; --muted:#566173; --line:#d3d9e3;
+  --accent:#2c56c9; --c1:#2c56c9; --c2:#0b8a78; --c3:#b97800; --c4:#c43a6c; --c5:#6a4bc4; --c6:#3b8a2e;
+  --good:#0b8a78; --bad:#c43a3a;
+  --f-display:"Mitr","Anuphan",system-ui,sans-serif;
+  --f-body:"Anuphan","Sarabun","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161e; --surface:#19202b; --surface2:#222b38; --ink:#e7ebf2; --muted:#9aa6b8; --line:#2f3a4a;
+  --accent:#7d9cff; --c1:#7d9cff; --c2:#3fcdb6; --c3:#f0b23e; --c4:#f27aa3; --c5:#ae96ff; --c6:#7fcf6c;
+  --good:#3fcdb6; --bad:#ff7d7d; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#11161e; --surface:#19202b; --surface2:#222b38; --ink:#e7ebf2; --muted:#9aa6b8; --line:#2f3a4a;
+  --accent:#7d9cff; --c1:#7d9cff; --c2:#3fcdb6; --c3:#f0b23e; --c4:#f27aa3; --c5:#ae96ff; --c6:#7fcf6c;
+  --good:#3fcdb6; --bad:#ff7d7d; color-scheme:dark }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.75}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:500;line-height:1.3;text-wrap:balance;margin:0}
+p{margin:0}
+.en{color:var(--muted);font-size:.88em}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;padding-block:28px}
+.rail .brand{font-family:var(--f-display);font-size:1.05rem;line-height:1.35;margin-bottom:18px}
+.rail .brand small{display:block;font-family:var(--f-body);color:var(--muted);font-size:.8rem;letter-spacing:.02em}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:grid;grid-template-columns:30px 1fr;align-items:baseline;gap:6px;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.93rem;line-height:1.4}
+.toc a b{font-family:var(--f-display);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.toc a:hover{background:var(--surface2);color:var(--ink)}
+.toc a.on{background:var(--surface);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+main{min-width:0;padding-block:28px 0}
+
+.topbar{display:none}
+@media (max-width: 900px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0}
+  .rail{display:none}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+  .topbar{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line);
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .topbar details{padding-block:10px}
+  .topbar summary{cursor:pointer;font-family:var(--f-display);list-style:none;display:flex;justify-content:space-between;align-items:center}
+  .topbar summary::-webkit-details-marker{display:none}
+  .topbar summary::after{content:"สารบัญ ▾";font-family:var(--f-body);font-size:.85rem;color:var(--accent);border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+  .topbar details[open] summary::after{content:"ปิด ▴"}
+  .topbar .toc{margin-top:8px;max-height:65vh;overflow-y:auto}
+}
+
+/* ---------- hero ---------- */
+.hero{padding-block:8px 36px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.hero .kicker{font-size:.82rem;letter-spacing:.08em;color:var(--muted)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,2.9rem);margin-top:6px}
+.hero p.lede{max-width:62ch;color:var(--muted);margin-top:12px}
+.howto{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:.88rem;color:var(--muted)}
+.howto span{display:inline-flex;gap:6px;align-items:center}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px}
+
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:26px}
+.map a{display:grid;gap:2px;padding:14px 14px 12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .15s, transform .15s}
+.map a:hover{border-color:var(--ch,var(--accent));transform:translateY(-1px)}
+.map .n{font-family:var(--f-display);font-size:.8rem;color:var(--ch,var(--accent));letter-spacing:.04em}
+.map .t{font-family:var(--f-display);font-size:1.05rem;line-height:1.35}
+.map .d{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+/* ---------- chapter ---------- */
+.chapter{padding-block:44px 8px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+@media (max-width:900px){.chapter{scroll-margin-top:64px}}
+.ch-head{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:end;margin-bottom:22px}
+.ch-num{font-family:var(--f-display);font-size:3.4rem;line-height:.9;color:var(--ch);font-variant-numeric:tabular-nums}
+.ch-head .lbl{font-size:.8rem;letter-spacing:.08em;color:var(--muted)}
+.ch-head h2{font-size:clamp(1.45rem,3vw,2rem)}
+.tldr{grid-column:1/-1;margin-top:10px;padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--ch) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--ch) 30%,var(--line));max-width:75ch}
+.tldr b{font-family:var(--f-display);font-weight:500;color:var(--ch)}
+h3{font-size:1.25rem;margin:38px 0 12px;display:flex;gap:10px;align-items:baseline}
+h3 .sec{font-family:var(--f-body);font-size:.82rem;color:var(--ch);font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+h4{font-size:1.02rem;margin:22px 0 8px}
+.prose{max-width:70ch;display:grid;gap:10px}
+.prose ul,.prose ol{margin:0;padding-left:1.3em}
+.cap{font-size:.84rem;color:var(--muted);margin-top:8px}
+.memo{margin-top:14px;max-width:70ch;padding:10px 14px;border-left:3px solid var(--ch);background:var(--surface);border-radius:0 8px 8px 0;font-size:.95rem}
+.memo b{color:var(--ch)}
+.note{margin-top:12px;max-width:72ch;padding:10px 14px;border:1px dashed var(--line);border-radius:8px;font-size:.88rem;color:var(--muted)}
+.note b{color:var(--ink)}
+.backtop{display:inline-block;margin-top:28px;font-size:.85rem;color:var(--muted);text-decoration:none}
+.backtop:hover{color:var(--accent)}
+
+/* ---------- diagram: shared ---------- */
+.fig{margin-top:14px;padding:18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);overflow-x:auto}
+.fig-t{font-size:.78rem;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+.pill{display:inline-block;font-size:.78rem;padding:1px 9px;border-radius:99px;background:color-mix(in srgb,var(--ch) 14%,var(--surface));color:var(--ch);font-weight:600;white-space:nowrap}
+
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.flow .node{flex:1 1 130px;min-width:0;padding:12px;border-radius:9px;background:color-mix(in srgb,var(--ch) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--ch) 32%,var(--line));font-size:.92rem;line-height:1.5}
+.flow .node b{display:block;font-family:var(--f-display);font-weight:500;color:var(--ink)}
+.flow .node small{color:var(--muted)}
+.flow .arr{flex:none;align-self:center;color:var(--ch);font-size:1.3rem;line-height:1}
+.flow .node.hot{background:var(--ch);border-color:var(--ch);color:var(--surface)}
+.flow .node.hot b,.flow .node.hot small{color:var(--surface)}
+@media (max-width:620px){.flow{flex-direction:column}.flow .arr{transform:rotate(90deg);align-self:center}}
+
+/* tree */
+.tree{display:grid;justify-items:center;gap:0;min-width:540px}
+.tree .root{padding:10px 18px;border-radius:9px;background:var(--ch);color:var(--surface);font-family:var(--f-display);text-align:center}
+.tree .stem{width:2px;height:16px;background:var(--line)}
+.tree .kids{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px;width:100%;position:relative;padding-top:16px}
+.tree .kids::before{content:"";position:absolute;top:0;left:var(--edge,16%);right:var(--edge,16%);height:2px;background:var(--line)}
+.tree .kid{position:relative;display:grid;gap:8px;align-content:start}
+.tree .kid::before{content:"";position:absolute;top:-16px;left:50%;width:2px;height:16px;background:var(--line)}
+.tree .box{padding:10px 12px;border-radius:9px;border:1px solid color-mix(in srgb,var(--ch) 35%,var(--line));background:color-mix(in srgb,var(--ch) 8%,var(--surface));text-align:center;font-size:.92rem;line-height:1.45}
+.tree .box b{font-family:var(--f-display);font-weight:500;display:block}
+.tree .sub{display:grid;gap:6px}
+.tree .sub div{font-size:.86rem;padding:6px 10px;border-radius:7px;background:var(--surface2);text-align:center;line-height:1.45}
+
+/* mind map */
+.mind{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.mind .center{grid-column:2;grid-row:1/span 3;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;padding:14px;background:var(--ch);color:var(--surface);font-family:var(--f-display);font-size:1.02rem;line-height:1.35}
+.mind .br{padding:10px 12px;border-radius:9px;background:var(--surface2);font-size:.9rem;line-height:1.5;position:relative}
+.mind .br b{font-family:var(--f-display);font-weight:500;color:var(--ch);display:block}
+.mind .l{grid-column:1}.mind .r{grid-column:3}
+@media (max-width:700px){.mind{grid-template-columns:1fr}.mind .center{grid-column:1;grid-row:auto;justify-self:center;width:130px;height:130px}.mind .l,.mind .r{grid-column:1}}
+
+/* tables */
+.tbl{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.55}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-family:var(--f-display);font-weight:500;background:color-mix(in srgb,var(--ch) 10%,var(--surface));white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* card grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.card{padding:13px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-size:.92rem;line-height:1.55;min-width:0}
+.card b{display:block;font-family:var(--f-display);font-weight:500;font-size:1rem;margin-bottom:2px}
+.card .i{font-family:var(--f-display);color:var(--ch);font-size:.85rem}
+
+/* timeline (horizontal stages) */
+.stages{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:0;min-width:calc(var(--n,4) * 128px);position:relative}
+.stage{position:relative;padding:34px 10px 0;font-size:.88rem;line-height:1.5}
+.stage::before{content:"";position:absolute;top:13px;left:0;right:0;height:3px;background:color-mix(in srgb,var(--ch) 35%,var(--line))}
+.stage::after{content:"";position:absolute;top:6px;left:10px;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--ch)}
+.stage .age{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ch);font-size:.82rem}
+.stage b{display:block;font-family:var(--f-display);font-weight:500;font-size:.95rem;line-height:1.35;margin:2px 0 4px}
+.stage p{color:var(--muted)}
+
+/* vertical timeline */
+.vline{display:grid;gap:0;margin-top:4px}
+.vline .ev{display:grid;grid-template-columns:86px 1fr;gap:14px;position:relative;padding-bottom:16px}
+.vline .ev::before{content:"";position:absolute;left:92px;top:8px;bottom:-8px;width:2px;background:var(--line)}
+.vline .ev:last-child::before{display:none}
+.vline .yr{font-family:var(--f-display);color:var(--ch);text-align:right;font-variant-numeric:tabular-nums}
+.vline .tx{position:relative;padding-left:16px}
+.vline .tx::before{content:"";position:absolute;left:-12px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--ch)}
+
+/* staircase */
+.stairs{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));align-items:end;gap:6px;min-width:calc(var(--n,6) * 110px)}
+.step{border-radius:8px 8px 0 0;padding:10px;font-size:.84rem;line-height:1.45;background:color-mix(in srgb,var(--ch) calc(var(--k) * 1%),var(--surface));border:1px solid color-mix(in srgb,var(--ch) 40%,var(--line));border-bottom:0}
+.step b{display:block;font-family:var(--f-display);font-weight:500;font-size:.9rem}
+.step .age{font-size:.76rem;color:var(--muted)}
+.lvl{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:6px;min-width:calc(var(--n,6) * 110px);margin-top:6px}
+.lvl div{text-align:center;font-size:.8rem;padding:5px;border-radius:6px;background:var(--surface2);color:var(--muted)}
+
+/* pyramid */
+.pyr{display:grid;justify-items:center;gap:4px;min-width:320px}
+.pyr div{text-align:center;padding:10px 8px;color:var(--surface);font-size:.9rem;line-height:1.4;clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+.pyr div b{display:block;font-family:var(--f-display);font-weight:500}
+
+/* versus */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.vs .side{padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-size:.92rem;line-height:1.6;min-width:0}
+.vs .side h4{margin:0 0 6px;color:var(--ch)}
+.vs .side.alt h4{color:var(--c4)}
+.vs .side ul{margin:0;padding-left:1.1em}
+.vs .mid{align-self:center;font-family:var(--f-display);color:var(--muted)}
+@media (max-width:620px){.vs{grid-template-columns:1fr}.vs .mid{justify-self:center}}
+
+/* formula */
+.formula{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-display);font-size:1.05rem}
+.formula .tk{padding:8px 14px;border-radius:9px;background:color-mix(in srgb,var(--ch) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--ch) 35%,var(--line))}
+.formula .op{color:var(--muted)}
+
+/* svg text */
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:var(--f-body);fill:var(--ink)}
+svg .mut{fill:var(--muted)}
+svg .acc{fill:var(--ch)}
+svg .stk{stroke:var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.two>.fig{margin-top:0}
+
+
+/* theme switch */
+.theme{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--surface2);border:1px solid var(--line)}
+.theme button{font:inherit;font-size:.82rem;line-height:1.2;border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.theme button:hover{color:var(--ink)}
+.theme button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 18%,transparent)}
+.rail .theme{margin:0 0 18px}
+.topbar-row{display:flex;align-items:flex-start;gap:10px}
+.topbar-row details{flex:1;min-width:0}
+.topbar-row .theme{margin-top:8px;flex:none}
+.topbar-row .theme button{padding:4px 10px;font-size:.95rem}
+.topbar summary::after{white-space:nowrap}
+.topbar summary{gap:10px}
+.totop{position:fixed;z-index:8;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:9px 16px;border-radius:99px;background:var(--accent);color:var(--surface);text-decoration:none;font-size:.9rem;box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 25%,transparent)}
+.totop:hover{filter:brightness(1.08)}
+.foot{padding-block:36px 10px;color:var(--muted);font-size:.85rem;max-width:70ch}
+</style>
+<style>
+#quiz{--ch:var(--accent)}
+.qz{margin-top:18px;max-width:780px}
+.qz-panel{padding:22px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.qz-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qz label.f{font-size:.85rem;color:var(--muted)}
+.qz select{font:inherit;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%}
+.btn{font:inherit;font-family:var(--f-display);font-size:.98rem;padding:10px 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent)}
+.qz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.qz-bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-bottom:18px}
+.qz-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qz-q{font-family:var(--f-display);font-weight:400;font-size:1.18rem;line-height:1.55;margin-bottom:16px}
+.qz-opts{display:grid;gap:8px;border:0;padding:0;margin:0}
+.qz-opt{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-radius:10px;border:1.5px solid var(--line);cursor:pointer;line-height:1.5;background:var(--surface)}
+.qz-opt:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.qz-opt input{position:absolute;opacity:0;pointer-events:none}
+.qz-opt .k{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);background:var(--surface2);color:var(--muted)}
+.qz-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.qz-opt:has(input:checked) .k{background:var(--accent);color:var(--surface)}
+.qz-opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.qz-opt .mk{font-weight:700;font-size:.85rem}
+.qz-opts.locked .qz-opt{cursor:default}
+.qz-opts .qz-opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}
+.qz-opts .qz-opt.right .k{background:var(--good);color:var(--surface)}
+.qz-opts .qz-opt.right .mk{color:var(--good)}
+.qz-opts .qz-opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}
+.qz-opts .qz-opt.wrong .k{background:var(--bad);color:var(--surface)}
+.qz-opts .qz-opt.wrong .mk{color:var(--bad)}
+.qz-fb{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:4px solid var(--good);background:color-mix(in srgb,var(--good) 8%,var(--surface));display:grid;gap:6px;font-size:.95rem}
+.qz-fb.no{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--surface))}
+.qz-fb .h{font-family:var(--f-display);font-size:1.05rem;color:var(--good)}
+.qz-fb.no .h{color:var(--bad)}
+.qz-fb .meta{font-size:.82rem;color:var(--muted)}
+.qz-fb .nt{font-size:.88rem;padding:6px 10px;border:1px dashed var(--line);border-radius:7px;color:var(--muted)}
+.qz-act{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.qz-score{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qz-score .big{font-family:var(--f-display);font-size:3.2rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.qz-score .pct{font-size:1.1rem;color:var(--muted)}
+.qz-grade{margin-top:6px;font-family:var(--f-display);font-size:1.1rem}
+.qz-break{margin-top:16px}
+.qz-break td.num{text-align:right}
+.qz-mini{display:inline-block;width:90px;height:7px;border-radius:99px;background:var(--surface2);vertical-align:middle;overflow:hidden;margin-left:8px}
+.qz-mini i{display:block;height:100%;background:var(--accent)}
+.qz-wrong{margin-top:18px;display:grid;gap:8px}
+.qz-wrong details{padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.qz-wrong summary{cursor:pointer;line-height:1.5}
+.qz-wrong .ans{margin-top:6px;font-size:.92rem}
+body.in-quiz .totop{opacity:0;pointer-events:none}
+.totop{transition:opacity .2s}
+.qz-intro{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.qz select{width:100%;min-width:0}
+.qz-row{min-width:0}
+</style>
+<style>
+/* code + demos, added for the web-dev edition */
+:root{--f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --codebg:#f7f8fb; --tk-k:#a3267a; --tk-s:#0b7a4b; --tk-c:#7c8596; --tk-n:#b55a00; --tk-t:#2c56c9; --tk-m:#6a4bc4}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--codebg:#141a23; --tk-k:#ff8fcf; --tk-s:#7fe0a8; --tk-c:#7f8b9e; --tk-n:#ffb46b; --tk-t:#8fb0ff; --tk-m:#c3b0ff}}
+:root[data-theme="dark"]{--codebg:#141a23; --tk-k:#ff8fcf; --tk-s:#7fe0a8; --tk-c:#7f8b9e; --tk-n:#ffb46b; --tk-t:#8fb0ff; --tk-m:#c3b0ff}
+
+code{font-family:var(--f-mono);font-size:.86em;padding:1px 5px;border-radius:5px;background:var(--surface2);overflow-wrap:anywhere}
+.code{margin-top:14px;border-radius:var(--r);background:var(--codebg);border:1px solid var(--line);min-width:0;max-width:100%}
+.code .fh{display:flex;justify-content:space-between;gap:10px;padding:7px 14px;border-bottom:1px solid var(--line);font-size:.78rem;color:var(--muted);letter-spacing:.03em}
+.code .fh .lang{font-family:var(--f-mono);color:var(--ch,var(--accent))}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.84rem;line-height:1.7;tab-size:2;color:var(--ink)}
+.code pre code{font-variant-ligatures:none;background:none;padding:0;font-size:inherit;border-radius:0}
+.tk-k{color:var(--tk-k)}.tk-s{color:var(--tk-s)}.tk-c{color:var(--tk-c);font-style:italic}.tk-n{color:var(--tk-n)}.tk-t{color:var(--tk-t)}.tk-m{color:var(--tk-m);font-weight:600}
+.code .hl{background:color-mix(in srgb,var(--c3) 18%,transparent);border-radius:3px}
+
+.analogy{margin-top:14px;max-width:72ch;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 16px;border-radius:var(--r);background:color-mix(in srgb,var(--ch) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--ch) 22%,var(--line));font-size:.95rem}
+.analogy .ic{font-family:var(--f-display);color:var(--ch);font-size:.82rem;letter-spacing:.04em;padding-top:3px;white-space:nowrap}
+.trap{margin-top:12px;max-width:72ch;padding:10px 14px;border-radius:8px;border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line));background:color-mix(in srgb,var(--bad) 6%,var(--surface));font-size:.93rem}
+.trap b{color:var(--bad)}
+.extra{display:inline-block;font-size:.72rem;padding:0 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;margin-left:6px;font-family:var(--f-body);font-weight:500}
+
+/* demo panels */
+.demo{margin-top:14px;padding:16px;border-radius:var(--r);border:1.5px dashed color-mix(in srgb,var(--ch) 50%,var(--line));background:var(--surface)}
+.demo .fig-t{color:var(--ch)}
+.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start}
+.demo-grid>*{min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{border-color:var(--ch)}
+.chip[aria-pressed="true"]{background:var(--ch);border-color:var(--ch);color:var(--surface)}
+.m-get{color:var(--c2)}.m-post{color:var(--c3)}.m-put{color:var(--c5)}.m-del{color:var(--bad)}
+.chip[aria-pressed="true"] span{color:inherit}
+.box{padding:12px 14px;border-radius:9px;background:var(--surface2);font-size:.9rem;line-height:1.6;min-width:0}
+.box h5{margin:0 0 6px;font-family:var(--f-display);font-weight:500;font-size:.9rem;color:var(--muted);letter-spacing:.03em}
+.box pre{margin:0;font-family:var(--f-mono);font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.status{display:inline-block;font-family:var(--f-mono);font-weight:700;padding:1px 8px;border-radius:6px;font-size:.85rem}
+.s2{background:color-mix(in srgb,var(--good) 18%,var(--surface));color:var(--good)}
+.s4{background:color-mix(in srgb,var(--c3) 20%,var(--surface));color:var(--c3)}
+.s5{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+.phone{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.phone p{margin:4px 0}
+.phone .vbtn{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--ch);background:var(--ch);color:var(--surface);cursor:pointer}
+.dom{font-family:var(--f-mono);font-size:.82rem;line-height:1.7;white-space:pre;overflow-x:auto;margin:0}
+.dom .gone{color:var(--tk-c);font-style:italic}
+.dom .hid{color:var(--bad)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--ch)}
+
+/* quiz code */
+.qz-code{margin:-4px 0 14px}
+.qz-code pre{max-height:none}
+
+/* mock exam */
+#exam{--ch:var(--c5)}
+.ex-list{display:grid;gap:14px;margin-top:14px;max-width:860px}
+.exq{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;display:grid;gap:12px;min-width:0}
+.exq.scored{border-color:color-mix(in srgb,var(--ch) 55%,var(--line))}
+.exq .hd{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.exq .no{font-family:var(--f-display);font-size:1.05rem;color:var(--ch);white-space:nowrap}
+.exq .tags{display:flex;gap:6px;flex-wrap:wrap}
+.exq .tag{font-size:.76rem;padding:1px 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.exq .pts{margin-left:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.exq .qt{line-height:1.8;max-width:72ch}
+.exq .qt ul{margin:4px 0;padding-left:1.3em}
+.exq textarea{font:inherit;font-size:.95rem;line-height:1.7;width:100%;min-height:120px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.exq textarea:focus-visible{outline:2px solid var(--ch);outline-offset:1px}
+.exq .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.exq .cnt{font-size:.8rem;color:var(--muted)}
+.rub{display:grid;gap:8px;padding:14px;border-radius:10px;background:color-mix(in srgb,var(--ch) 6%,var(--surface));border:1px solid color-mix(in srgb,var(--ch) 25%,var(--line))}
+.rub h5{margin:0;font-family:var(--f-display);font-weight:500;font-size:1rem;color:var(--ch)}
+.rub label{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;font-size:.93rem;line-height:1.6;cursor:pointer}
+.rub input{width:18px;height:18px;margin-top:3px;accent-color:var(--ch)}
+.rub .w{font-size:.78rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rub .model{margin-top:4px;padding-top:10px;border-top:1px dashed var(--line);font-size:.93rem;line-height:1.75}
+.rub .model b{color:var(--ch)}
+.rub .got{font-family:var(--f-display);font-size:1.05rem}
+.ex-sum{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:16px;max-width:860px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 20px color-mix(in srgb,var(--ink) 14%,transparent)}
+.ex-sum .big{font-family:var(--f-display);font-size:1.6rem;color:var(--ch);font-variant-numeric:tabular-nums}
+.ex-sum .lbl{font-size:.85rem;color:var(--muted)}
+.exq>*,.ex-list>*{min-width:0}
+.exq .qt,.rub label span,.rub .model,.qz-fb,.qz-q{overflow-wrap:anywhere}
+body.in-exam .totop{opacity:0;pointer-events:none}
+@media (max-width:600px){.exq{padding:14px}.exq .pts{margin-left:0}}
+</style>
+<script>try{var t=localStorage.getItem("webdev-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<div class="topbar"><div class="topbar-row">
+  <details id="mtoc">
+    <summary>Node.js + Vue.js</summary>
+    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง</span></a></li></ul>
+  </details>
+  <div class="theme" role="group" aria-label="โหมดการแสดงผล"><button type="button" data-mode="light" aria-pressed="false" aria-label="โหมดกลางวัน" title="โหมดกลางวัน">☀</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="โหมดกลางคืน" title="โหมดกลางคืน">☾</button></div>
+</div></div>
+
+<a class="totop" href="#top">↑ สารบัญ</a>
+<div class="shell">
+  <nav class="rail" aria-label="สารบัญ">
+    <div class="brand">สรุป Node.js + Vue.js<small>เตรียมสอบปลายภาค · เริ่มจากศูนย์</small></div>
+    <div class="theme" role="group" aria-label="โหมดการแสดงผล"><button type="button" data-mode="light" aria-pressed="false" aria-label="โหมดกลางวัน" title="โหมดกลางวัน" style="font-size:.95rem;padding:4px 12px">☀</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="โหมดกลางคืน" title="โหมดกลางคืน" style="font-size:.95rem;padding:4px 12px">☾</button></div>
+    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง</span></a></li></ul>
+  </nav>
+
+<main>
+  <header class="hero" id="top">
+    <div class="kicker">สรุปบทเรียน · การพัฒนาเว็บส่วนหลัง (JavaScript, Node.js, Vue.js 3)</div>
+    <h1>Node.js กับ Vue.js สำหรับคนเริ่มจากศูนย์</h1>
+    <p class="lede">สรุปจากเอกสาร Study Guide ทั้ง 3 บท แล้วเติมพื้นฐานที่คนไม่เคยเขียนโค้ดต้องรู้ก่อน แต่ละบทเริ่มด้วยใจความสำคัญ ตามด้วยภาพเปรียบเทียบ ตัวอย่างโค้ดพร้อมคำอธิบายทีละบรรทัด และกล่อง “จุดหลอก” ที่ข้อสอบชอบออก ท้ายเว็บมีแบบฝึกหัดปรนัยตรวจได้ทันที และข้อสอบเสมือนจริงแบบข้อเขียน 10 ข้อ 30 คะแนน ตามรูปแบบข้อสอบกลางภาค</p>
+    <div class="howto">
+      <span><span class="key" style="background:var(--accent)"></span>กล่อง “ใจความสำคัญ” อ่านก่อนเสมอ</span>
+      <span><span class="key" style="border:2px solid var(--muted)"></span>“เคล็ดจำ” ช่วยทบทวนก่อนสอบ</span>
+      <span><span class="key" style="border:1px solid var(--bad)"></span>“จุดหลอก” ข้อผิดพลาดที่ข้อสอบชอบถาม</span>
+      <span><span class="key" style="border:1.5px dashed var(--muted)"></span>“ลองกดดู” ตัวอย่างที่กดเล่นได้</span>
+    </div>
+    <nav class="map" aria-label="สารบัญแบบการ์ด"><a href="#ch0" style="--ch:var(--c1)"><span class="n">บทที่ 0</span><span class="t">เว็บทำงานอย่างไร</span><span class="d">Front-end, Back-end, Full Stack</span></a><a href="#ch1" style="--ch:var(--c3)"><span class="n">บทที่ 1</span><span class="t">JavaScript ES6+</span><span class="d">Reference, Spread, async/await</span></a><a href="#ch2" style="--ch:var(--c2)"><span class="n">บทที่ 2</span><span class="t">Node.js และ Express</span><span class="d">express(), middleware, listen</span></a><a href="#ch3" style="--ch:var(--c6)"><span class="n">บทที่ 3</span><span class="t">Routing และ Status Code</span><span class="d">GET/POST/PUT/DELETE, req.params, 200–500</span></a><a href="#ch4" style="--ch:var(--c4)"><span class="n">บทที่ 4</span><span class="t">Vue: Reactivity และ ref</span><span class="d">ref(), .value, {{ }}</span></a><a href="#ch5" style="--ch:var(--c5)"><span class="n">บทที่ 5</span><span class="t">Vue Directives</span><span class="d">v-model, @, v-if/v-show, v-for :key</span></a><a href="#ch6" style="--ch:var(--c1)"><span class="n">บทที่ 6</span><span class="t">computed, onMounted, Props/Emit</span><span class="d">Caching, Lifecycle, แม่-ลูก</span></a><a href="#ch7" style="--ch:var(--c2)"><span class="n">บทที่ 7</span><span class="t">ต่อ Vue เข้ากับ Express</span><span class="d">ลำดับการทำงานเต็มเส้น</span></a><a href="#traps" style="--ch:var(--bad)"><span class="n">ส่วนท้าย</span><span class="t">เช็กลิสต์จุดหลอก</span><span class="d">10 จุดที่ข้อสอบชอบซ่อน</span></a><a href="#quiz" style="--ch:var(--accent)"><span class="n">ส่วนท้าย</span><span class="t">แบบฝึกหัดปรนัย</span><span class="d">50 ข้อ ตรวจทันที เฉลยพร้อมคำอธิบาย</span></a><a href="#exam" style="--ch:var(--c5)"><span class="n">ส่วนท้าย</span><span class="t">ข้อสอบเสมือนจริง</span><span class="d">ข้อเขียน 10 ข้อ 30 คะแนน ตรวจตามเกณฑ์</span></a></nav>
+  </header>
+
+<!-- ================= บทที่ 0 ================= -->
+<section class="chapter" id="ch0" style="--ch:var(--c1)">
+  <div class="ch-head">
+    <div class="ch-num">00</div>
+    <div><div class="lbl">ปูพื้นก่อนเริ่ม</div><h2>เว็บทำงานอย่างไร: Front-end, Back-end และ Full Stack</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> เว็บแอปแบ่งเป็น 2 ฝั่ง <b>Front-end</b> (ทำงานในเบราว์เซอร์ของผู้ใช้ แสดงผลและรับการกดปุ่ม) กับ <b>Back-end</b> (ทำงานบนเซิร์ฟเวอร์ ตรวจสอบสิทธิ์ ประมวลผล และคุยกับฐานข้อมูล) ทั้งสองคุยกันด้วย <b>Request</b> และ <b>Response</b> ผ่าน HTTP ในวิชานี้ <b>Vue.js</b> คือเครื่องมือฝั่ง Front-end ส่วน <b>Node.js + Express</b> คือเครื่องมือฝั่ง Back-end และทั้งสองเขียนด้วยภาษาเดียวกันคือ <b>JavaScript</b></div>
+  </div>
+
+  <h3><span class="sec">0.1</span>เปรียบเทียบกับร้านอาหาร</h3>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span>หน้าร้านที่ลูกค้าเห็น เมนู และพนักงานรับออเดอร์ คือ <b>Front-end</b> · ห้องครัวที่ลูกค้าไม่เห็น คือ <b>Back-end</b> · ตู้เย็นเก็บวัตถุดิบ คือ <b>ฐานข้อมูล</b> · ใบสั่งอาหารที่ส่งเข้าครัว คือ <b>Request</b> · จานอาหารที่ส่งกลับออกมา คือ <b>Response</b></span></div>
+  <div class="fig">
+    <div class="fig-t">เส้นทางของข้อมูล 1 รอบ ตั้งแต่ผู้ใช้กดปุ่มจนเห็นผล</div>
+    <div class="flow">
+      <div class="node"><b>ผู้ใช้กดปุ่ม</b><small>ในเบราว์เซอร์</small></div><div class="arr">→</div>
+      <div class="node"><b>Front-end (Vue)</b><small>รับเหตุการณ์ @click แล้วส่ง Request</small></div><div class="arr">→</div>
+      <div class="node hot"><b>Back-end (Express)</b><small>ตรวจข้อมูล ประมวลผล</small></div><div class="arr">→</div>
+      <div class="node"><b>ฐานข้อมูล</b><small>อ่าน / บันทึก</small></div><div class="arr">→</div>
+      <div class="node"><b>Response (JSON)</b><small>ส่งกลับพร้อม Status code</small></div><div class="arr">→</div>
+      <div class="node"><b>Vue อัปเดตหน้าจอ</b><small>ผ่านระบบ Reactivity</small></div>
+    </div>
+  </div>
+
+  <h3><span class="sec">0.2</span>ใครทำอะไร</h3>
+  <div class="vs">
+    <div class="side"><h4>Front-end · ฝั่งผู้ใช้</h4><ul><li>ทำงานใน <b>เบราว์เซอร์</b></li><li>HTML (โครง) CSS (หน้าตา) JavaScript/Vue (ความเคลื่อนไหว)</li><li>แสดงผล รับ input ตรวจรูปแบบเบื้องต้น เช่น ช่องว่าง</li><li>ผู้ใช้เปิดดูโค้ดได้ จึง <b>ห้ามเก็บความลับ</b></li></ul></div>
+    <div class="mid">vs</div>
+    <div class="side alt"><h4>Back-end · ฝั่งเซิร์ฟเวอร์</h4><ul><li>ทำงานบน <b>เซิร์ฟเวอร์</b> ผู้ใช้มองไม่เห็นโค้ด</li><li>Node.js + Express ในวิชานี้</li><li>ตรวจ Login สิทธิ์ ประมวลผล คำนวณ</li><li>เป็นทางเดียวที่แตะ <b>ฐานข้อมูล</b> ได้</li></ul></div>
+  </div>
+  <div class="cards">
+    <div class="card"><span class="i">Front-end Developer</span><b>ดูแลหน้าเว็บ</b>จัดวาง ปุ่ม เมนู ให้ใช้งานง่ายบนทุกจอ</div>
+    <div class="card"><span class="i">Back-end Developer</span><b>ดูแลระบบหลังบ้าน</b>API ตรรกะธุรกิจ ความปลอดภัย ฐานข้อมูล</div>
+    <div class="card"><span class="i">Full Stack Developer</span><b>เข้าใจทั้งสองฝั่ง</b>ต่อหน้าเว็บเข้ากับ API ได้ทั้งเส้น ไม่ได้แปลว่าต้องเก่งทุกเทคโนโลยี แต่เข้าใจว่าแต่ละส่วนเชื่อมกันอย่างไร</div>
+  </div>
+  <div class="trap"><b>จุดหลอก:</b> “สิ่งที่มองเห็นคือ Front-end สิ่งที่มองไม่เห็นคือ Back-end” <b>ไม่ถูกทั้งหมด</b> เพราะ Front-end ก็มีส่วนที่มองไม่เห็น เช่น โค้ด JavaScript ที่ส่ง Request หรือเก็บ state ในเบราว์เซอร์ เกณฑ์ที่ถูกคือ <b>โค้ดทำงานที่ไหน</b> (เบราว์เซอร์ หรือ เซิร์ฟเวอร์) และ <b>รับผิดชอบอะไร</b></div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>Vue อยู่หน้า Express อยู่หลัง JSON คือภาษากลาง</b>” ถ้าโจทย์ถามว่าโค้ดไหนเป็นฝั่งไหน ให้ดูคำสำคัญ: เจอ <code>ref</code>, <code>v-</code>, <code>&lt;template&gt;</code> = Vue (หน้า) · เจอ <code>express()</code>, <code>req</code>, <code>res</code>, <code>app.get</code> = Express (หลัง)</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 1 ================= -->
+<section class="chapter" id="ch1" style="--ch:var(--c3)">
+  <div class="ch-head">
+    <div class="ch-num">01</div>
+    <div><div class="lbl">บทที่ 1 · Study Guide</div><h2>พื้นฐาน JavaScript สมัยใหม่ (ES6+)</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> ข้อมูลใน JavaScript มี 2 กลุ่ม <b>Primitive</b> (Number, String, Boolean) เก็บค่าตรง ๆ ส่วน <b>Reference</b> (Object, Array) ตัวแปรเก็บแค่ “ที่อยู่” ของข้อมูล ถ้าใช้ <code>=</code> คัดลอก Object สองตัวแปรจะชี้ของชิ้นเดียวกัน แก้ที่หนึ่งเปลี่ยนทั้งคู่ ใช้ <b>Spread <code>...</code></b> เพื่อกระจายและรวม Array โดยไม่กระทบต้นฉบับ งานที่ต้องรอ (ฐานข้อมูล API ไฟล์) เขียนด้วย <b><code>async</code> / <code>await</code></b> เพื่อให้โปรแกรมไม่ค้าง</div>
+  </div>
+
+  <h3><span class="sec">1.0</span>ไวยากรณ์ที่ต้องอ่านออกก่อน <span class="extra">เพิ่มเติม</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th>เขียนแบบนี้</th><th>แปลว่า</th><th>ตัวอย่าง</th></tr></thead>
+    <tbody>
+      <tr><td><code>const</code></td><td>ตัวแปรที่ห้ามกำหนดค่าใหม่ด้วย <code>=</code> (แต่ถ้าเป็น Object ยังแก้ property ข้างในได้)</td><td><code>const price = 290;</code></td></tr>
+      <tr><td><code>let</code></td><td>ตัวแปรที่เปลี่ยนค่าได้</td><td><code>let count = 0; count = 1;</code></td></tr>
+      <tr><td><code>{ key: value }</code></td><td>Object กล่องเก็บข้อมูลแบบมีชื่อ อ่านด้วย <code>obj.key</code></td><td><code>{ title: 'Laptop', price: 25000 }</code></td></tr>
+      <tr><td><code>[a, b, c]</code></td><td>Array รายการข้อมูลเรียงลำดับ เริ่มนับที่ 0</td><td><code>['HTML', 'CSS']</code></td></tr>
+      <tr><td><code>(x) =&gt; { ... }</code></td><td>Arrow function ฟังก์ชันแบบย่อ ใช้บ่อยใน Express</td><td><code>(req, res) =&gt; { ... }</code></td></tr>
+      <tr><td><code>console.log()</code></td><td>พิมพ์ค่าออกมาดู ใช้ตรวจผลลัพธ์</td><td><code>console.log(a.price)</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="sec">1.1</span>Primitive กับ Reference</h3>
+  <div class="two">
+    <div class="fig">
+      <div class="fig-t">Primitive: คัดลอก “ค่า” แยกกันจริง</div>
+      <svg viewBox="0 0 320 150" role="img" aria-label="a และ b เก็บค่าตัวเลขแยกกันคนละกล่อง">
+        <rect x="20" y="30" width="110" height="56" rx="9" style="fill:color-mix(in srgb,var(--c3) 14%,var(--surface));stroke:var(--c3)" stroke-width="1.5"/>
+        <text x="75" y="22" font-size="13" text-anchor="middle">a</text><text x="75" y="64" font-size="18" text-anchor="middle">10</text>
+        <rect x="190" y="30" width="110" height="56" rx="9" style="fill:color-mix(in srgb,var(--c3) 14%,var(--surface));stroke:var(--c3)" stroke-width="1.5"/>
+        <text x="245" y="22" font-size="13" text-anchor="middle">b = a แล้ว b = 99</text><text x="245" y="64" font-size="18" text-anchor="middle">99</text>
+        <text x="160" y="124" font-size="12" text-anchor="middle" class="mut">a ยังเป็น 10 เพราะคนละกล่อง</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <div class="fig-t">Reference: สองตัวแปรชี้ “ของชิ้นเดียวกัน”</div>
+      <svg viewBox="0 0 320 150" role="img" aria-label="productA และ productB ชี้ไปที่ Object เดียวกันในหน่วยความจำ">
+        <rect x="14" y="14" width="96" height="34" rx="8" style="fill:var(--surface2);stroke:var(--line)"/><text x="62" y="36" font-size="12.5" text-anchor="middle">productA</text>
+        <rect x="14" y="100" width="96" height="34" rx="8" style="fill:var(--surface2);stroke:var(--line)"/><text x="62" y="122" font-size="12.5" text-anchor="middle">productB</text>
+        <path d="M110,31 L184,62 M110,117 L184,88" style="stroke:var(--c3)" stroke-width="2" fill="none"/>
+        <polygon points="184,62 174,54 172,64" style="fill:var(--c3)"/><polygon points="184,88 172,86 175,96" style="fill:var(--c3)"/>
+        <rect x="186" y="44" width="122" height="62" rx="9" style="fill:color-mix(in srgb,var(--c3) 16%,var(--surface));stroke:var(--c3)" stroke-width="1.5"/>
+        <text x="247" y="68" font-size="12" text-anchor="middle">title: 'Laptop'</text><text x="247" y="88" font-size="12" text-anchor="middle">price: 22000</text>
+      </svg>
+      <p class="cap">แก้ราคาผ่าน productB ก็คือแก้กล่องเดียวกับที่ productA ชี้อยู่</p>
+    </div>
+  </div>
+  <div class="code"><div class="fh"><span>ตัวอย่างจาก Study Guide</span><span class="lang">JavaScript</span></div><pre><code>// ตัวอย่างที่ 1: การรวม Array ด้วย Spread Operator
+const frontendTech = ['HTML', 'CSS'];
+const backendTech = ['Node.js', 'Express'];
+const fullStack = [...frontendTech, ...backendTech];
+// ได้ ['HTML', 'CSS', 'Node.js', 'Express']  และ frontendTech ยังเหมือนเดิม
+
+// ตัวอย่างที่ 2: พฤติกรรม Object Reference
+const productA = { title: 'Laptop', price: 25000 };
+const productB = productA;   // ชี้ตำแหน่งเดียวกัน ไม่ได้คัดลอก
+productB.price = 22000;
+console.log(productA.price); // 22000 (เปลี่ยนตาม productB)</code></pre></div>
+  <div class="memo"><b>ถ้าอยากได้สำเนาแยกจริง:</b> ใช้ spread กับ Object ได้เหมือนกัน <code>const productC = { ...productA };</code> แล้วแก้ <code>productC.price</code> จะไม่กระทบ productA (คัดลอกชั้นเดียว หรือ shallow copy)</div>
+  <div class="trap"><b>จุดหลอก:</b> ประกาศด้วย <code>const</code> แต่ <code>productB.price = 22000</code> ก็ยังทำได้ เพราะ <code>const</code> ห้ามแค่การเขียน <code>productB = ของใหม่</code> ไม่ได้ห้ามแก้ของข้างในกล่อง</div>
+
+  <h3><span class="sec">1.2</span>async และ await: รอโดยไม่ทำให้โปรแกรมค้าง</h3>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span>สั่งกาแฟแล้วได้ <b>บัตรคิว</b> (Promise) กลับมาก่อน ร้านยังรับลูกค้าคนอื่นต่อได้ เมื่อกาแฟเสร็จจึงเรียกคิวเรา <code>await</code> คือการ “ยืนรอจนได้กาแฟจริง” ก่อนทำขั้นถัดไป</span></div>
+  <div class="cards">
+    <div class="card"><span class="i">Single-thread</span><b>ทำได้ทีละอย่าง</b>JavaScript มีคนทำงานคนเดียว ถ้ารอเฉย ๆ ทั้งโปรแกรมจะค้าง</div>
+    <div class="card"><span class="i">Promise</span><b>สัญญาว่าจะได้ผลทีหลัง</b>งานช้า เช่น อ่านฐานข้อมูล จะคืน Promise ทันที</div>
+    <div class="card"><span class="i">async</span><b>ติดหน้าฟังก์ชัน</b>บอกว่าฟังก์ชันนี้ทำงานแบบ Asynchronous และ <b style="display:inline">คืนค่าเป็น Promise เสมอ</b></div>
+    <div class="card"><span class="i">await</span><b>ติดหน้าคำสั่งที่คืน Promise</b>หยุดรอจนได้ผลจริง แล้วค่อยไปบรรทัดถัดไป ใช้ได้ <b style="display:inline">ในฟังก์ชัน async เท่านั้น</b></div>
+  </div>
+  <div class="code"><div class="fh"><span>ตัวอย่างจาก Study Guide</span><span class="lang">JavaScript</span></div><pre><code>async function fetchUserData() {
+  console.log('1. เริ่มดึงข้อมูล...');
+  const response = await database.getUserById(101); // รอจนได้ข้อมูลจริง
+  console.log('2. ได้รับข้อมูล:', response);
+}</code></pre></div>
+  <div class="trap"><b>จุดหลอก:</b> ลืม <code>await</code> หน้า <code>database.getUserById(101)</code> ตัวแปร <code>response</code> จะได้ <b>Promise ที่ยังไม่เสร็จ</b> ไม่ใช่ข้อมูลผู้ใช้ และถ้าใส่ <code>await</code> ในฟังก์ชันที่ไม่มี <code>async</code> จะเกิด SyntaxError</div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>async ติดหน้าฟังก์ชัน await ติดหน้างานที่ต้องรอ</b>” · <b>=</b> กับ Object คือ “ชี้ร่วม” ส่วน <b>...</b> คือ “กระจายของออกมาใส่กล่องใหม่”</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 2 ================= -->
+<section class="chapter" id="ch2" style="--ch:var(--c2)">
+  <div class="ch-head">
+    <div class="ch-num">02</div>
+    <div><div class="lbl">บทที่ 2 · Study Guide 2.1</div><h2>Node.js และ Express: เปิดเซิร์ฟเวอร์ตัวแรก</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> <b>Node.js</b> ทำให้ JavaScript รันนอกเบราว์เซอร์ได้ จึงใช้เขียนเซิร์ฟเวอร์ได้ <b>Express.js</b> คือ Web Framework บน Node.js ที่ช่วยสร้าง API และจัดเส้นทาง (Routing) ได้ง่าย เริ่มด้วย <code>express()</code> สร้างแอป ใช้ <code>app.use(express.json())</code> เพื่อให้อ่าน JSON ใน <code>req.body</code> ได้ แล้วใช้ <code>app.listen(port, callback)</code> เปิดเซิร์ฟเวอร์รอรับการเชื่อมต่อ</div>
+  </div>
+
+  <h3><span class="sec">2.0</span>Node.js คืออะไร ทำไมต้องมี Express <span class="extra">เพิ่มเติม</span></h3>
+  <div class="fig"><div class="tree" style="min-width:0">
+    <div class="root">JavaScript</div><div class="stem"></div>
+    <div class="kids" style="--edge:25%">
+      <div class="kid"><div class="box"><b>รันในเบราว์เซอร์</b>ใช้กับหน้าเว็บ</div><div class="sub"><div>Vue.js ต่อยอดตรงนี้</div></div></div>
+      <div class="kid"><div class="box"><b>รันบน Node.js</b>ใช้ทำเซิร์ฟเวอร์</div><div class="sub"><div>Express.js ต่อยอดตรงนี้</div></div></div>
+    </div>
+  </div></div>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span>Node.js คือ <b>ตัวอาคารร้าน</b> ที่ทำให้เปิดร้านได้ ส่วน Express คือ <b>ระบบจัดการร้านสำเร็จรูป</b> ที่มีโต๊ะรับออเดอร์ ป้ายบอกทาง และพนักงานต้อนรับเตรียมไว้ให้แล้ว เราไม่ต้องสร้างทุกอย่างเอง</span></div>
+
+  <h3><span class="sec">2.1</span>โครงสร้างพื้นฐานของเซิร์ฟเวอร์ Express</h3>
+  <div class="code"><div class="fh"><span>server.js · ตัวอย่างจาก Study Guide</span><span class="lang">Node.js / Express</span></div><pre><code>const express = require('express'); // ① นำเข้า Express
+const app = express();                // ② สร้าง instance ของแอป
+
+// ③ เปิดใช้ Middleware ให้เซิร์ฟเวอร์อ่าน JSON ใน req.body ได้
+app.use(express.json());
+
+// ④ เปิดเซิร์ฟเวอร์ที่พอร์ต 3000
+app.listen(3000, () =&gt; {
+  console.log('Server is running on http://localhost:3000');
+});</code></pre></div>
+  <div class="fig">
+    <div class="fig-t">อ่านโค้ดทีละขั้น</div>
+    <div class="flow">
+      <div class="node"><b>① require('express')</b><small>หยิบเครื่องมือ Express มาใช้</small></div><div class="arr">→</div>
+      <div class="node"><b>② express()</b><small>สร้างตัวแอป เก็บไว้ใน app</small></div><div class="arr">→</div>
+      <div class="node hot"><b>③ app.use(express.json())</b><small>ติดตั้ง middleware แปล JSON</small></div><div class="arr">→</div>
+      <div class="node"><b>④ app.listen(3000, …)</b><small>เปิดรับคำขอที่พอร์ต 3000 แล้วเรียก callback</small></div>
+    </div>
+  </div>
+
+  <h3><span class="sec">2.2</span>Middleware คืออะไร</h3>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span>Middleware คือ <b>ด่านตรวจ</b> ที่ทุก Request ต้องผ่านก่อนถึง Route ปลายทาง <code>express.json()</code> เป็นด่านที่ “แกะกล่องพัสดุ” ข้อมูล JSON ที่ส่งมาใน Body แล้ววางไว้ให้ที่ <code>req.body</code></span></div>
+  <div class="fig">
+    <div class="fig-t">Request หนึ่งรายการเดินทางผ่าน middleware</div>
+    <div class="flow">
+      <div class="node"><b>Request เข้ามา</b><small>Body: {"name":"Ann"} (ยังเป็นข้อความดิบ)</small></div><div class="arr">→</div>
+      <div class="node hot"><b>express.json()</b><small>แปลงข้อความ JSON เป็น Object</small></div><div class="arr">→</div>
+      <div class="node"><b>Route handler</b><small>อ่าน req.body.name ได้ = 'Ann'</small></div>
+    </div>
+  </div>
+  <div class="trap"><b>จุดหลอกยอดฮิต:</b> ถ้าลืม <code>app.use(express.json())</code> แล้วส่ง POST แบบ JSON มา <code>req.body</code> จะเป็น <b>undefined</b> อ่าน <code>req.body.name</code> ไม่ได้ และ middleware ต้องประกาศ <b>ก่อน</b> route ที่ใช้ <code>req.body</code></div>
+  <div class="memo"><b>เคล็ดจำ 4 บรรทัดเปิดร้าน:</b> “<b>require → express() → use(json) → listen</b>” หยิบเครื่องมือ สร้างร้าน ตั้งด่านแกะพัสดุ แล้วเปิดประตูที่พอร์ต</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 3 ================= -->
+<section class="chapter" id="ch3" style="--ch:var(--c6)">
+  <div class="ch-head">
+    <div class="ch-num">03</div>
+    <div><div class="lbl">บทที่ 2 · Study Guide 2.2–2.3</div><h2>Routing, RESTful API และ HTTP Status Codes</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> RESTful API ใช้ <b>HTTP Method</b> บอกเจตนา: <b>GET</b> ดึง · <b>POST</b> สร้าง · <b>PUT</b> แก้ไข · <b>DELETE</b> ลบ เส้นทางที่มี <code>:ชื่อ</code> เช่น <code>/api/courses/:code</code> เรียกว่า Route Parameter อ่านค่าได้จาก <code>req.params.ชื่อ</code> ตอบกลับด้วย <code>res.status(รหัส).json(ข้อมูล)</code> หรือ <code>.send(ข้อความ)</code> รหัสที่ต้องจำ: <b>200</b> OK · <b>201</b> Created · <b>400</b> Bad Request · <b>500</b> Internal Server Error</div>
+  </div>
+
+  <h3><span class="sec">3.1</span>HTTP Methods กับงาน CRUD</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Method</th><th>ความหมาย</th><th>CRUD</th><th>ตัวอย่างเส้นทาง</th><th>Status ที่นิยมตอบ</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m-get">GET</span></td><td>ดึงข้อมูล</td><td>Read</td><td><code>GET /api/courses</code></td><td>200</td></tr>
+      <tr><td><span class="m-post">POST</span></td><td>สร้างข้อมูลใหม่</td><td>Create</td><td><code>POST /api/courses</code></td><td>201</td></tr>
+      <tr><td><span class="m-put">PUT</span></td><td>แก้ไขข้อมูล</td><td>Update</td><td><code>PUT /api/courses/:code</code></td><td>200</td></tr>
+      <tr><td><span class="m-del">DELETE</span></td><td>ลบข้อมูล</td><td>Delete</td><td><code>DELETE /api/courses/:code</code></td><td>200</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="sec">3.2</span>3 ช่องทางที่ข้อมูลจาก Client เข้ามา</h3>
+  <div class="cards">
+    <div class="card"><span class="i">req.params</span><b>ฝังในเส้นทาง</b>route <code>/api/members/:username</code> เรียก <code>/api/members/somchai</code> → <code>req.params.username</code> = <code>'somchai'</code></div>
+    <div class="card"><span class="i">req.query <span class="extra">เพิ่มเติม</span></span><b>ต่อท้ายด้วย ?</b><code>/api/books?q=vue</code> → <code>req.query.q</code> = <code>'vue'</code></div>
+    <div class="card"><span class="i">req.body</span><b>อยู่ในตัว Request</b>ใช้กับ POST/PUT ส่ง JSON มา ต้องมี <code>express.json()</code> ก่อน</div>
+  </div>
+  <div class="code"><div class="fh"><span>ตัวอย่างจาก Study Guide</span><span class="lang">Node.js / Express</span></div><pre><code>app.get('/api/courses/:code', (req, res) =&gt; {
+  const courseCode = req.params.code; // ดึงค่าที่ส่งมากับ URL
+
+  // ส่งสถานะ 200 พร้อมข้อมูล JSON กลับไปยัง Client
+  res.status(200).json({
+    status: 'success',
+    message: 'รหัสวิชาที่ค้นหาคือ ' + courseCode
+  });
+});</code></pre></div>
+  <div class="trap"><b>จุดหลอก:</b> ชื่อหลัง <code>:</code> กับชื่อใน <code>req.params</code> ต้อง <b>ตรงกันทุกตัวอักษร</b> route <code>/:code</code> ต้องอ่าน <code>req.params.code</code> ถ้าเขียน <code>req.params.courseId</code> จะได้ undefined · ค่าใน <code>req.params</code> เป็น <b>String</b> เสมอ แม้ URL จะเป็นตัวเลข</div>
+
+  <div class="demo" id="sim">
+    <div class="fig-t">ลองกดดู · จำลอง Request → Response ของ API รายวิชา</div>
+    <div class="chips" role="group" aria-label="เลือกคำขอ" id="sim-btns"></div>
+    <div class="demo-grid" style="margin-top:12px">
+      <div class="box"><h5>Request ที่ส่งไป</h5><pre id="sim-req"></pre></div>
+      <div class="box"><h5>Express อ่านค่าได้ว่า</h5><pre id="sim-read"></pre></div>
+      <div class="box"><h5>Response ที่ตอบกลับ</h5><div id="sim-status"></div><pre id="sim-res" style="margin-top:6px"></pre></div>
+    </div>
+    <p class="cap" id="sim-why"></p>
+  </div>
+
+  <h3><span class="sec">3.3</span>HTTP Status Codes ที่ต้องจำ</h3>
+  <div class="tbl"><table>
+    <thead><tr><th class="num">รหัส</th><th>ชื่อ</th><th>ความหมาย</th><th>ใช้เมื่อไร</th></tr></thead>
+    <tbody>
+      <tr><td class="num"><span class="status s2">200</span></td><td>OK</td><td>ประมวลผลสำเร็จตามปกติ และส่งข้อมูลกลับแล้ว</td><td>GET สำเร็จ, แก้ไขสำเร็จ</td></tr>
+      <tr><td class="num"><span class="status s2">201</span></td><td>Created</td><td>สร้างข้อมูลรายการใหม่ในระบบสำเร็จ</td><td>POST สมัครสมาชิก เพิ่มสินค้า</td></tr>
+      <tr><td class="num"><span class="status s4">400</span></td><td>Bad Request</td><td>Client ส่งข้อมูลมาไม่ถูกต้อง ไม่ครบ หรือผิดรูปแบบ</td><td>ลืมกรอกชื่อ อีเมลผิดรูปแบบ</td></tr>
+      <tr><td class="num"><span class="status s4">404</span></td><td>Not Found <span class="extra">เพิ่มเติม</span></td><td>หาเส้นทางหรือข้อมูลที่ขอไม่เจอ</td><td>ค้นรหัสวิชาที่ไม่มีอยู่</td></tr>
+      <tr><td class="num"><span class="status s5">500</span></td><td>Internal Server Error</td><td>ข้อผิดพลาดภายในเซิร์ฟเวอร์เอง</td><td>โค้ดพัง ฐานข้อมูลล่ม</td></tr>
+    </tbody>
+  </table></div>
+  <div class="fig">
+    <div class="fig-t">ใครผิด ดูจากเลขตัวแรก</div>
+    <div class="flow">
+      <div class="node"><b>2xx · สำเร็จ</b><small>ทุกอย่างเรียบร้อย</small></div>
+      <div class="node"><b>4xx · ฝั่ง Client ผิด</b><small>ส่งข้อมูลมาไม่ถูก หรือขอสิ่งที่ไม่มี</small></div>
+      <div class="node hot"><b>5xx · ฝั่ง Server ผิด</b><small>เซิร์ฟเวอร์พังเอง ไม่ใช่ความผิดผู้ใช้</small></div>
+    </div>
+  </div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>2 ได้ 4 เธอ 5 ฉัน</b>” 2xx ได้ผลแล้ว · 4xx เธอ (Client) ส่งมาผิด · 5xx ฉัน (Server) พังเอง และ <b>201</b> คู่กับ <b>POST</b> เสมอ</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 4 ================= -->
+<section class="chapter" id="ch4" style="--ch:var(--c4)">
+  <div class="ch-head">
+    <div class="ch-num">04</div>
+    <div><div class="lbl">บทที่ 3 · Study Guide 3.1</div><h2>Vue.js 3: Reactivity และตัวแปร ref()</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> หัวใจของ Vue คือ <b>Reactivity</b> เมื่อข้อมูลในตัวแปรเปลี่ยน หน้าเว็บ (DOM) อัปเดตตามเองโดยไม่ต้องสั่งแก้ HTML ใน Vue 3 แบบ <code>&lt;script setup&gt;</code> สร้างตัวแปร reactive ด้วย <code>ref()</code> กฎสำคัญ 2 ข้อ: ในส่วน <code>&lt;script&gt;</code> ต้องอ่านและแก้ค่าผ่าน <b><code>.value</code></b> เสมอ แต่ใน <code>&lt;template&gt;</code> ภายใน <code>{{ }}</code> เรียกชื่อตัวแปรได้เลย <b>ไม่ต้องใส่ .value</b></div>
+  </div>
+
+  <h3><span class="sec">4.0</span>ไฟล์ .vue มี 2 ส่วนหลัก <span class="extra">เพิ่มเติม</span></h3>
+  <div class="vs">
+    <div class="side"><h4>&lt;script setup&gt; · สมอง</h4>เก็บข้อมูลและฟังก์ชัน เขียนด้วย JavaScript ตรงนี้ต้องใช้ <code>.value</code></div>
+    <div class="mid">+</div>
+    <div class="side alt"><h4>&lt;template&gt; · หน้าตา</h4>HTML ที่ผู้ใช้เห็น ผูกข้อมูลด้วย <code>{{ }}</code> และคำสั่ง <code>v-</code> ตรงนี้ไม่ต้องใช้ <code>.value</code></div>
+  </div>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span><code>ref()</code> คือ <b>กล่องที่มีสัญญาณกันขโมย</b> ของจริงอยู่ในช่อง <code>.value</code> เมื่อมีคนเปลี่ยนของในกล่อง สัญญาณจะดังให้ Vue วาดหน้าจอใหม่ ใน template Vue เปิดกล่องให้เราอัตโนมัติ</span></div>
+
+  <div class="code"><div class="fh"><span>Counter.vue · ตัวอย่างจาก Study Guide</span><span class="lang">Vue 3</span></div><pre><code>&lt;script setup&gt;
+import { ref } from 'vue';
+
+const counter = ref(10); // สร้างตัวแปร Reactive ค่าเริ่มต้น 10
+
+function increase() {
+  // ในส่วน &lt;script&gt; ต้องแก้ค่าผ่าน .value เสมอ
+  counter.value = counter.value + 5;
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- ใน &lt;template&gt; เรียกชื่อตัวแปรได้เลย ไม่ต้องใส่ .value --&gt;
+  &lt;p&gt;ค่าปัจจุบัน: {{ counter }}&lt;/p&gt;
+  &lt;button @click="increase"&gt;เพิ่มค่าทีละ 5&lt;/button&gt;
+&lt;/template&gt;</code></pre></div>
+
+  <div class="demo">
+    <div class="fig-t">ลองกดดู · Reactivity ทำงานอย่างไร</div>
+    <div class="demo-grid">
+      <div class="phone"><p>ค่าปัจจุบัน: <b id="rx-out">10</b></p><button type="button" class="vbtn" id="rx-btn">เพิ่มค่าทีละ 5</button> <button type="button" class="chip" id="rx-reset">รีเซ็ต</button></div>
+      <div class="box"><h5>ใน &lt;script&gt; เกิดอะไรขึ้น</h5><pre id="rx-log">counter.value = 10</pre></div>
+    </div>
+    <p class="cap">กดปุ่มแล้วดูว่าเราแก้แค่ <code>counter.value</code> แต่ตัวเลขบนหน้าจอเปลี่ยนเอง นี่คือ Reactivity</p>
+  </div>
+
+  <div class="trap"><b>จุดหลอก 2 แบบ:</b> (1) ใน script เขียน <code>counter = counter + 5</code> ผิด เพราะ <code>counter</code> เป็นกล่อง ไม่ใช่ตัวเลข และประกาศด้วย const จึงกำหนดใหม่ไม่ได้ ต้องเขียน <code>counter.value = counter.value + 5</code> · (2) ใน template เขียน <code>{{ counter.value }}</code> ไม่จำเป็น เพราะ Vue แกะค่าให้แล้ว เขียนแค่ <code>{{ counter }}</code></div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>สคริปต์ต้องแกะ เทมเพลตแกะให้</b>” script ใส่ .value · template ไม่ใส่</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 5 ================= -->
+<section class="chapter" id="ch5" style="--ch:var(--c5)">
+  <div class="ch-head">
+    <div class="ch-num">05</div>
+    <div><div class="lbl">บทที่ 3 · Study Guide 3.2</div><h2>Vue Directives: คำสั่ง v- ที่ต้องรู้</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> Directive คือแอตทริบิวต์พิเศษที่ขึ้นต้นด้วย <code>v-</code> ใช้ผูกข้อมูลกับแท็ก HTML มี 4 ตัวหลัก: <b>v-model</b> ผูกสองทางกับช่องกรอก · <b>v-on / @</b> ดักเหตุการณ์ เช่น คลิก · <b>v-if vs v-show</b> แสดงหรือซ่อนตามเงื่อนไข (v-if สร้าง/ลบแท็กจริง ส่วน v-show แค่ซ่อนด้วย <code>display: none</code>) · <b>v-for</b> วนลูปแสดงรายการ ต้องมี <code>:key</code> ที่ไม่ซ้ำเสมอ</div>
+  </div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Directive</th><th>ทำอะไร</th><th>เขียนแบบ</th><th>จำง่าย ๆ</th></tr></thead>
+    <tbody>
+      <tr><td>v-model</td><td>Two-way binding ผูกตัวแปรกับ input พิมพ์แล้วตัวแปรเปลี่ยน ตัวแปรเปลี่ยนแล้วช่องเปลี่ยน</td><td><code>&lt;input v-model="keyword"&gt;</code></td><td>สะพานสองทาง</td></tr>
+      <tr><td>v-on / @</td><td>ดักเหตุการณ์จากผู้ใช้</td><td><code>v-on:click="fn"</code> = <code>@click="fn"</code></td><td>@ = “เมื่อ”</td></tr>
+      <tr><td>v-bind / : <span class="extra">เพิ่มเติม</span></td><td>ผูกค่าตัวแปรเข้ากับแอตทริบิวต์</td><td><code>:key="book.isbn"</code>, <code>:src="url"</code></td><td>: = “ใช้ค่าจากตัวแปร”</td></tr>
+      <tr><td>v-if</td><td>สร้างหรือลบแท็กออกจาก DOM จริง</td><td><code>&lt;p v-if="isLogin"&gt;</code></td><td>รื้อทิ้ง</td></tr>
+      <tr><td>v-show</td><td>แท็กอยู่ใน DOM ตลอด สลับซ่อนด้วย CSS <code>display: none</code></td><td><code>&lt;p v-show="isOpen"&gt;</code></td><td>คลุมผ้า</td></tr>
+      <tr><td>v-for</td><td>วนลูปแสดงรายการจาก Array ต้องมี <code>:key</code> ไม่ซ้ำ</td><td><code>v-for="book in books" :key="book.isbn"</code></td><td>ถ่ายเอกสารทีละแผ่น</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3><span class="sec">5.1</span>v-model และ v-for ในโค้ดเดียว</h3>
+  <div class="code"><div class="fh"><span>BookSearch.vue · ตัวอย่างจาก Study Guide</span><span class="lang">Vue 3</span></div><pre><code>&lt;script setup&gt;
+import { ref } from 'vue';
+
+const keyword = ref('');
+const books = ref([
+  { isbn: 'B01', name: 'พื้นฐาน JavaScript', price: 290 },
+  { isbn: 'B02', name: 'คู่มือ Vue.js 3', price: 350 }
+]);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input type="text" v-model="keyword" placeholder="พิมพ์คำค้นหา..." /&gt;
+  &lt;p&gt;กำลังค้นหา: {{ keyword }}&lt;/p&gt;
+
+  &lt;ul&gt;
+    &lt;!-- วนลูปแสดงรายการพร้อมระบุ :key จากข้อมูลที่ไม่ซ้ำกัน --&gt;
+    &lt;li v-for="book in books" :key="book.isbn"&gt;
+      {{ book.name }} - ราคา {{ book.price }} บาท
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/template&gt;</code></pre></div>
+  <div class="fig">
+    <div class="fig-t">ผลลัพธ์ที่หน้าจอ (พิมพ์ว่า “vue”)</div>
+    <div class="phone"><p>[ vue&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ]</p><p>กำลังค้นหา: vue</p><p>• พื้นฐาน JavaScript - ราคา 290 บาท<br>• คู่มือ Vue.js 3 - ราคา 350 บาท</p></div>
+    <p class="cap">v-for สร้าง &lt;li&gt; 2 อัน เพราะ books มี 2 รายการ · ตัวอย่างนี้ยังไม่กรองตามคำค้น (ถ้าจะกรองต้องใช้ computed ดูบทที่ 6)</p>
+  </div>
+  <div class="trap"><b>จุดหลอก:</b> ลืม <code>:key</code> ใน v-for หรือใช้ค่าที่ซ้ำกัน Vue จะจัดการ Virtual DOM ได้ไม่แม่นยำ เช่น ลบรายการแล้วข้อมูลสลับแถว ควรใช้ค่าที่ไม่ซ้ำอย่าง <code>book.isbn</code> หรือ id · และ <code>key</code> ต้องมีโคลอนนำหน้า (<code>:key</code>) เพื่อให้อ่านค่าจากตัวแปร</div>
+
+  <h3><span class="sec">5.2</span>v-if กับ v-show ต่างกันที่ DOM</h3>
+  <div class="demo">
+    <div class="fig-t">ลองกดดู · สลับเงื่อนไขแล้วดูโครงสร้าง DOM จริง</div>
+    <label class="switch"><input type="checkbox" id="vx-tg" checked> <span>isOpen = <b id="vx-val">true</b></span></label>
+    <div class="demo-grid" style="margin-top:12px">
+      <div class="box"><h5>&lt;p v-if="isOpen"&gt;สวัสดี&lt;/p&gt;</h5><pre class="dom" id="vx-if"></pre></div>
+      <div class="box"><h5>&lt;p v-show="isOpen"&gt;สวัสดี&lt;/p&gt;</h5><pre class="dom" id="vx-show"></pre></div>
+    </div>
+    <p class="cap">ปิดเงื่อนไขแล้ว v-if ลบแท็กทิ้งเหลือแค่คอมเมนต์ที่ Vue ใช้จำตำแหน่ง ส่วน v-show ยังมีแท็กอยู่แต่ถูกซ่อน</p>
+  </div>
+  <div class="vs">
+    <div class="side"><h4>เลือก v-if เมื่อ</h4>เงื่อนไขเปลี่ยน <b>นาน ๆ ครั้ง</b> เช่น แสดงเมนูผู้ดูแลเฉพาะคนที่เป็น admin เพราะถ้าไม่แสดงก็ไม่ต้องสร้างเลย</div>
+    <div class="mid">vs</div>
+    <div class="side alt"><h4>เลือก v-show เมื่อ</h4>ต้อง <b>สลับเปิดปิดบ่อย</b> เช่น ปุ่มเปิดปิดเมนู dropdown เพราะสลับ CSS เร็วกว่าสร้างแท็กใหม่ทุกครั้ง</div>
+  </div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>v-if รื้อบ้าน v-show ปิดม่าน</b>” · “<b>@ ฟัง : ผูก v-model สองทาง v-for ต้องมี key</b>”</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 6 ================= -->
+<section class="chapter" id="ch6" style="--ch:var(--c1)">
+  <div class="ch-head">
+    <div class="ch-num">06</div>
+    <div><div class="lbl">บทที่ 3 · Study Guide 3.3</div><h2>computed, onMounted และ Props / Emit</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> <b>computed</b> สร้างค่าที่คำนวณจากตัวแปร reactive และ <b>จำผลไว้ (Caching)</b> คำนวณใหม่เฉพาะเมื่อตัวแปรต้นทางเปลี่ยน · <b>onMounted</b> คือ Lifecycle Hook ที่ทำงานทันทีหลัง Component แสดงบนหน้าเว็บแล้ว นิยมใช้เรียก API ครั้งแรก (เช่นด้วย Axios) · Component แม่ส่งข้อมูลลงไปลูกผ่าน <b>Props</b> ส่วนลูกแจ้งเหตุการณ์กลับขึ้นไปหาแม่ผ่าน <b>Emit</b></div>
+  </div>
+
+  <h3><span class="sec">6.1</span>computed: ค่าที่คำนวณเองและจำผลไว้</h3>
+  <div class="analogy"><span class="ic">เปรียบเทียบ</span><span>computed คือ <b>เครื่องคิดเลขที่จำคำตอบล่าสุด</b> ถ้าตัวเลขที่ป้อนยังเหมือนเดิม ก็หยิบคำตอบเดิมมาให้เลย ไม่กดคำนวณซ้ำ</span></div>
+  <div class="code"><div class="fh"><span>ต่อยอดจาก BookSearch.vue</span><span class="lang">Vue 3</span></div><pre><code>&lt;script setup&gt;
+import { ref, computed } from 'vue';
+
+const keyword = ref('');
+const books = ref([ /* ...เหมือนบทที่ 5... */ ]);
+
+// กรองหนังสือตามคำค้น คำนวณใหม่เฉพาะเมื่อ keyword หรือ books เปลี่ยน
+const filteredBooks = computed(() =&gt; {
+  return books.value.filter(b =&gt; b.name.includes(keyword.value));
+});
+
+// ราคารวม
+const total = computed(() =&gt; books.value.reduce((sum, b) =&gt; sum + b.price, 0));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;li v-for="book in filteredBooks" :key="book.isbn"&gt;{{ book.name }}&lt;/li&gt;
+  &lt;p&gt;รวม {{ total }} บาท&lt;/p&gt;  &lt;!-- 640 --&gt;
+&lt;/template&gt;</code></pre></div>
+  <div class="vs">
+    <div class="side"><h4>computed</h4>จำผล (cache) · คำนวณใหม่เมื่อค่าต้นทางเปลี่ยนเท่านั้น · ใช้เหมือนตัวแปร <code>{{ total }}</code></div>
+    <div class="mid">vs</div>
+    <div class="side alt"><h4>ฟังก์ชันธรรมดา</h4>คำนวณใหม่ <b>ทุกครั้ง</b> ที่หน้าจอวาดใหม่ แม้ข้อมูลไม่เปลี่ยน · เรียกแบบ <code>{{ getTotal() }}</code></div>
+  </div>
+
+  <h3><span class="sec">6.2</span>onMounted: จุดเริ่มดึงข้อมูลจาก API</h3>
+  <div class="fig">
+    <div class="fig-t">วงจรชีวิตของ Component (ย่อ)</div>
+    <div class="stages" style="--n:4">
+      <div class="stage"><span class="age">ขั้น 1</span><b>setup</b><p>สร้างตัวแปร ref, computed</p></div>
+      <div class="stage"><span class="age">ขั้น 2</span><b>render</b><p>วาด template ลงหน้าเว็บ</p></div>
+      <div class="stage"><span class="age">ขั้น 3</span><b>onMounted ✓</b><p>แสดงผลเสร็จแล้ว เรียก API ตรงนี้</p></div>
+      <div class="stage"><span class="age">ขั้น 4</span><b>อัปเดต</b><p>ข้อมูลมาถึง ref เปลี่ยน หน้าจอวาดใหม่</p></div>
+    </div>
+  </div>
+  <div class="code"><div class="fh"><span>CourseList.vue</span><span class="lang">Vue 3 + Axios</span></div><pre><code>&lt;script setup&gt;
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+
+const courses = ref([]);
+
+onMounted(async () =&gt; {
+  const res = await axios.get('http://localhost:3000/api/courses');
+  courses.value = res.data; // ใส่ข้อมูลลง ref แล้วหน้าจออัปเดตเอง
+});
+&lt;/script&gt;</code></pre></div>
+
+  <h3><span class="sec">6.3</span>Props ลง Emit ขึ้น</h3>
+  <div class="fig">
+    <div class="fig-t">การสื่อสารระหว่าง Component แม่และลูก</div>
+    <svg viewBox="0 0 420 210" role="img" aria-label="แม่ส่ง props ลงไปลูก ลูกส่ง emit กลับขึ้นไปแม่">
+      <rect x="130" y="12" width="160" height="50" rx="10" style="fill:var(--c1)"/>
+      <text x="210" y="34" font-size="14" text-anchor="middle" style="fill:var(--surface)">Component แม่</text>
+      <text x="210" y="52" font-size="11" text-anchor="middle" style="fill:var(--surface)">CourseList.vue</text>
+      <rect x="130" y="148" width="160" height="50" rx="10" style="fill:color-mix(in srgb,var(--c1) 14%,var(--surface));stroke:var(--c1)" stroke-width="1.5"/>
+      <text x="210" y="170" font-size="14" text-anchor="middle">Component ลูก</text>
+      <text x="210" y="188" font-size="11" text-anchor="middle" class="mut">CourseCard.vue</text>
+      <path d="M170,64 L170,140" style="stroke:var(--c2)" stroke-width="2.5"/><polygon points="170,146 163,134 177,134" style="fill:var(--c2)"/>
+      <path d="M250,146 L250,70" style="stroke:var(--c4)" stroke-width="2.5"/><polygon points="250,64 243,76 257,76" style="fill:var(--c4)"/>
+      <text x="160" y="100" font-size="13" text-anchor="end" style="fill:var(--c2)">Props ↓</text>
+      <text x="160" y="116" font-size="11" text-anchor="end" class="mut">ส่งข้อมูลลง</text>
+      <text x="262" y="100" font-size="13" style="fill:var(--c4)">Emit ↑</text>
+      <text x="262" y="116" font-size="11" class="mut">แจ้งเหตุการณ์ขึ้น</text>
+    </svg>
+  </div>
+  <div class="two">
+    <div class="code" style="margin-top:0"><div class="fh"><span>CourseCard.vue (ลูก)</span><span class="lang">Vue 3</span></div><pre><code>&lt;script setup&gt;
+const props = defineProps(['title']);
+const emit = defineEmits(['enroll']);
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;h3&gt;{{ title }}&lt;/h3&gt;
+  &lt;button @click="emit('enroll', title)"&gt;
+    ลงทะเบียน
+  &lt;/button&gt;
+&lt;/template&gt;</code></pre></div>
+    <div class="code" style="margin-top:0"><div class="fh"><span>CourseList.vue (แม่)</span><span class="lang">Vue 3</span></div><pre><code>&lt;template&gt;
+  &lt;CourseCard
+    title="Web Backend"
+    @enroll="onEnroll"
+  /&gt;
+&lt;/template&gt;
+
+&lt;!-- แม่ส่ง title ลงไปทาง props
+     ลูก emit('enroll') ขึ้นมา
+     แม่ฟังด้วย @enroll --&gt;</code></pre></div>
+  </div>
+  <p class="cap"><code>defineProps</code> และ <code>defineEmits</code> เป็นวิธีประกาศใน <code>&lt;script setup&gt;</code> <span class="extra">เพิ่มเติม</span> Study Guide เน้นที่หลักการ “Props ลง Emit ขึ้น”</p>
+  <div class="trap"><b>จุดหลอก:</b> ลูกไม่ควรแก้ค่า props ตรง ๆ (props เป็นของแม่) ถ้าลูกอยากให้ค่าเปลี่ยน ต้อง <b>emit</b> บอกแม่ให้แม่เป็นคนแก้ · และ onMounted ทำงาน <b>หลัง</b> แสดงผลแล้ว ไม่ใช่ก่อน</div>
+  <div class="memo"><b>เคล็ดจำ:</b> “<b>Props ลง Emit ขึ้น</b>” เหมือนแม่ส่งเงินค่าขนมลงมา ลูกโทรกลับไปบอกเรื่องต่าง ๆ · “<b>computed จำ ฟังก์ชันลืม</b>” · “<b>Mounted แล้วค่อยโหลด</b>”</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= บทที่ 7 ================= -->
+<section class="chapter" id="ch7" style="--ch:var(--c2)">
+  <div class="ch-head">
+    <div class="ch-num">07</div>
+    <div><div class="lbl">รวมทุกบท</div><h2>ต่อ Vue เข้ากับ Express: ระบบเต็มเส้น</h2></div>
+    <div class="tldr"><b>ใจความสำคัญ</b> ข้อสอบกลางภาคชอบถาม “ลำดับการทำงานตั้งแต่ผู้ใช้กดปุ่มจนข้อมูลขึ้นจอ” และ “ส่วนไหนเป็นหน้าที่ของใคร” บทนี้รวมทุกอย่างเป็นตัวอย่างเดียว: ฟอร์มเพิ่มรายวิชาใน Vue ส่ง POST ไปที่ Express ซึ่งตรวจข้อมูล บันทึก แล้วตอบ 201 หรือ 400 กลับมา</div>
+  </div>
+
+  <div class="two">
+    <div class="code" style="margin-top:0"><div class="fh"><span>Front-end · AddCourse.vue</span><span class="lang">Vue 3</span></div><pre><code>&lt;script setup&gt;
+import { ref } from 'vue';
+import axios from 'axios';
+
+const name = ref('');
+const msg = ref('');
+
+async function save() {
+  try {
+    const res = await axios.post(
+      'http://localhost:3000/api/courses',
+      { name: name.value }
+    );
+    msg.value = res.data.message; // 201
+  } catch (err) {
+    msg.value = 'บันทึกไม่สำเร็จ'; // 400/500
+  }
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;input v-model="name" /&gt;
+  &lt;button @click="save"&gt;บันทึก&lt;/button&gt;
+  &lt;p v-if="msg"&gt;{{ msg }}&lt;/p&gt;
+&lt;/template&gt;</code></pre></div>
+    <div class="code" style="margin-top:0"><div class="fh"><span>Back-end · server.js</span><span class="lang">Node.js / Express</span></div><pre><code>const express = require('express');
+const app = express();
+app.use(express.json());
+
+const courses = []; // แทนฐานข้อมูล
+
+app.post('/api/courses', (req, res) =&gt; {
+  const { name } = req.body;
+  if (!name) {
+    return res.status(400).json({
+      message: 'กรุณาระบุชื่อวิชา'
+    });
+  }
+  courses.push({ name });
+  res.status(201).json({
+    message: 'เพิ่ม ' + name + ' สำเร็จ'
+  });
+});
+
+app.listen(3000);</code></pre></div>
+  </div>
+  <p class="cap">การเรียกข้าม origin จริง (Vue พอร์ต 5173 ไป Express พอร์ต 3000) ต้องเปิด CORS เพิ่ม ตัดออกเพื่อให้อ่านง่าย</p>
+
+  <div class="fig">
+    <div class="fig-t">ลำดับการทำงานเมื่อกด “บันทึก” · ใช้ตอบข้อเขียนได้ทันที</div>
+    <div class="vline">
+      <div class="ev"><div class="yr">Front</div><div class="tx"><b>1.</b> ผู้ใช้พิมพ์ชื่อวิชา <code>v-model</code> อัปเดต <code>name</code> ทันที</div></div>
+      <div class="ev"><div class="yr">Front</div><div class="tx"><b>2.</b> กดปุ่ม <code>@click="save"</code> เรียกฟังก์ชัน save</div></div>
+      <div class="ev"><div class="yr">Front</div><div class="tx"><b>3.</b> <code>axios.post</code> ส่ง Request แบบ POST พร้อม JSON และ <code>await</code> รอผล</div></div>
+      <div class="ev"><div class="yr">Back</div><div class="tx"><b>4.</b> <code>express.json()</code> แปลง Body ให้อ่านได้ที่ <code>req.body</code></div></div>
+      <div class="ev"><div class="yr">Back</div><div class="tx"><b>5.</b> Route ตรวจข้อมูล ถ้าไม่มีชื่อตอบ <span class="status s4">400</span> ถ้าครบบันทึกแล้วตอบ <span class="status s2">201</span></div></div>
+      <div class="ev"><div class="yr">Front</div><div class="tx"><b>6.</b> ได้ Response กลับมา ใส่ข้อความลง <code>msg.value</code></div></div>
+      <div class="ev"><div class="yr">Front</div><div class="tx"><b>7.</b> Reactivity ทำให้ <code>&lt;p v-if="msg"&gt;</code> ปรากฏบนจอเอง</div></div>
+    </div>
+  </div>
+  <div class="trap"><b>ทำไมต้องตรวจข้อมูลที่ Back-end ด้วย ทั้งที่ Front-end ตรวจได้:</b> โค้ด Front-end อยู่ในเครื่องผู้ใช้ เปิดดูและแก้ได้ หรือยิง Request ตรงเข้า API โดยไม่ผ่านหน้าเว็บก็ได้ Back-end จึงเป็นด่านสุดท้ายที่เชื่อถือได้ ต้องตรวจซ้ำเสมอ</div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= จุดหลอก ================= -->
+<section class="chapter" id="traps" style="--ch:var(--bad)">
+  <div class="ch-head">
+    <div class="ch-num">!</div>
+    <div><div class="lbl">ก่อนเข้าห้องสอบ</div><h2>เช็กลิสต์จุดหลอก 10 ข้อ</h2></div>
+    <div class="tldr"><b>ใช้อย่างไร</b> Study Guide แนะนำให้ “ตรวจรายละเอียดเล็ก ๆ ในโค้ด” และ “อย่าเขียนไวยากรณ์ Backend กับ Frontend ปนกัน” รายการนี้รวบรวมจุดที่ข้อสอบวิเคราะห์โค้ดชอบซ่อนไว้ อ่านโค้ดในข้อสอบแล้วไล่เช็กทีละข้อ</div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>มองหา</th><th>ถ้าผิดจะเกิดอะไร</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>ref ใน <code>&lt;script&gt;</code> มี <code>.value</code> ไหม</td><td>ค่าไม่เปลี่ยน หรือ error เพราะไปแก้ตัวกล่องแทนค่าข้างใน</td></tr>
+      <tr><td class="num">2</td><td>ใน <code>&lt;template&gt;</code> ไม่ต้องมี <code>.value</code></td><td>เขียนเกินโดยไม่จำเป็น (Vue แกะให้แล้ว)</td></tr>
+      <tr><td class="num">3</td><td><code>v-for</code> มี <code>:key</code> ที่ไม่ซ้ำ</td><td>Virtual DOM อัปเดตผิดแถว ได้คำเตือน</td></tr>
+      <tr><td class="num">4</td><td>มี <code>app.use(express.json())</code> ก่อนอ่าน <code>req.body</code></td><td><code>req.body</code> เป็น undefined</td></tr>
+      <tr><td class="num">5</td><td>ชื่อ <code>:param</code> ตรงกับ <code>req.params.ชื่อ</code></td><td>ได้ undefined</td></tr>
+      <tr><td class="num">6</td><td>Status code ตรงสถานการณ์ (POST สำเร็จ = 201, ข้อมูลไม่ครบ = 400)</td><td>Client ตีความผลผิด</td></tr>
+      <tr><td class="num">7</td><td><code>await</code> อยู่ในฟังก์ชัน <code>async</code> และไม่ลืม await</td><td>SyntaxError หรือได้ Promise แทนข้อมูล</td></tr>
+      <tr><td class="num">8</td><td><code>objB = objA</code> คือชี้ร่วม ไม่ใช่สำเนา</td><td>แก้ตัวหนึ่ง อีกตัวเปลี่ยนตาม</td></tr>
+      <tr><td class="num">9</td><td>v-if (ลบจาก DOM) กับ v-show (display:none) ใช้ถูกงาน</td><td>ตอบคำถามเปรียบเทียบผิด</td></tr>
+      <tr><td class="num">10</td><td>ไม่เอา <code>req</code>/<code>res</code> ไปเขียนใน Vue หรือ <code>ref</code>/<code>v-</code> ไปเขียนใน Express</td><td>ปนไวยากรณ์สองฝั่ง โค้ดใช้ไม่ได้</td></tr>
+    </tbody>
+  </table></div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= แบบฝึกหัด ================= -->
+<section class="chapter" id="quiz">
+  <div class="ch-head">
+    <div class="ch-num">✓</div>
+    <div><div class="lbl">ส่วนท้าย</div><h2>แบบฝึกหัดปรนัย อ่านโค้ด และตรวจได้ทันที</h2></div>
+    <div class="tldr"><b>วิธีทำ</b> เลือกคำตอบแล้วกด “ส่งคำตอบ” ระบบบอกทันทีว่าถูกหรือผิดพร้อมคำอธิบาย แล้วกด “ข้อถัดไป” จนครบจึงแสดงคะแนนรวมแยกตามบท มีทั้งหมด 50 ข้อ เกือบครึ่งเป็นการอ่านโค้ดแล้วบอกผลลัพธ์หรือหาจุดผิด ซึ่งเป็นทักษะที่ Study Guide ให้ฝึกก่อนสอบ เลือกทำทั้งหมดหรือทีละบทก็ได้ ความคืบหน้าบันทึกไว้ในเบราว์เซอร์นี้</div>
+  </div>
+
+  <div class="qz" id="qz" aria-live="polite">
+    <div class="qz-panel qz-intro" id="qz-start">
+      <div class="qz-row">
+        <label class="f" for="qz-scope">เลือกชุดข้อสอบ</label>
+        <select id="qz-scope"><option value="all">ทุกบท · 50 ข้อ</option></select>
+      </div>
+      <div class="qz-row">
+        <label class="f"><input type="checkbox" id="qz-shuffle"> สลับลำดับข้อ</label>
+      </div>
+      <div class="qz-row"><button class="btn" id="qz-go" type="button">เริ่มทำแบบฝึกหัด</button><span class="f" id="qz-resume-wrap" hidden><button class="btn ghost" id="qz-resume" type="button">ทำต่อจากเดิม</button></span></div>
+      <p class="cap">คำถามและเฉลยเรียบเรียงจาก Study Guide ส่วนที่เกินจากเอกสารมีป้าย “เพิ่มเติม” ในบทเรียน ไม่ใช่เฉลยทางการของอาจารย์</p>
+    </div>
+    <div class="qz-panel" id="qz-play" hidden></div>
+    <div class="qz-panel" id="qz-end" hidden></div>
+  </div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= ข้อสอบเสมือนจริง ================= -->
+<section class="chapter" id="exam">
+  <div class="ch-head">
+    <div class="ch-num">✎</div>
+    <div><div class="lbl">ส่วนท้าย</div><h2>ข้อสอบเสมือนจริงปลายภาค 10 ข้อ · 30 คะแนน</h2></div>
+    <div class="tldr"><b>รูปแบบ</b> ข้อสอบกลางภาคจริง (วิชา 819708) เป็นข้อเขียน 10 ข้อ 30 คะแนน 3 ชั่วโมง ทุกข้อให้ “อธิบาย วิเคราะห์ ยกตัวอย่าง” จากสถานการณ์หรือโค้ดสั้น ๆ ชุดนี้จึงใช้รูปแบบเดียวกัน แต่เปลี่ยนเนื้อหาเป็น JavaScript, Node.js/Express และ Vue.js ตาม Study Guide <b>วิธีตรวจ</b> พิมพ์คำตอบในช่อง แล้วกด “ตรวจคำตอบ” จะเห็นเกณฑ์ให้คะแนนเป็นข้อ ๆ ติ๊กข้อที่คำตอบของคุณครอบคลุม ระบบรวมคะแนนให้ พร้อมแนวคำตอบตัวอย่าง</div>
+  </div>
+
+  <h3><span class="sec">โครง</span>โครงคำตอบข้อเขียนที่ได้คะแนนครบ</h3>
+  <div class="fig">
+    <div class="flow">
+      <div class="node hot"><b>1. ตอบตรงคำถาม</b><small>ถูก/ไม่ถูก ผิดตรงไหน เลือกอะไร</small></div><div class="arr">→</div>
+      <div class="node"><b>2. อธิบายหลักการ</b><small>ใช้ศัพท์ในวิชา เช่น Reactivity, req.params, 201</small></div><div class="arr">→</div>
+      <div class="node"><b>3. ยกตัวอย่าง / โค้ด</b><small>เขียนบรรทัดที่แก้ หรือลำดับขั้น</small></div><div class="arr">→</div>
+      <div class="node"><b>4. ผลกระทบ</b><small>ถ้าไม่ทำแบบนี้จะเกิดปัญหาอะไร</small></div>
+    </div>
+  </div>
+  <div class="note"><b>หมายเหตุ:</b> ข้อสอบชุดนี้เป็นการคาดการณ์จากรูปแบบข้อสอบกลางภาคและหัวข้อใน Study Guide ไม่ใช่ข้อสอบจริง เกณฑ์ให้คะแนนเป็นแนวทางให้ตรวจตัวเอง คำตอบที่พิมพ์ไว้จะถูกเก็บในเบราว์เซอร์นี้เท่านั้น</div>
+
+  <div class="ex-list" id="ex-list"></div>
+  <div class="ex-sum" id="ex-sum">
+    <div><div class="lbl">คะแนนรวมที่ตรวจแล้ว</div><span class="big" id="ex-total">0</span> <span class="lbl">/ 30</span></div>
+    <div class="lbl" id="ex-done">ตรวจแล้ว 0 จาก 10 ข้อ</div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="ex-reset">ล้างคำตอบทั้งหมด</button></div>
+  </div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<p class="foot">สรุปจากเอกสาร Study Guide รายวิชาการพัฒนาเว็บแอปพลิเคชัน (JavaScript, Node.js และ Vue.js 3) และใช้ข้อสอบกลางภาค 1/2569 วิชา 819708 เป็นต้นแบบรูปแบบคำถาม ส่วนที่เติมเกินจากเอกสารมีป้าย “เพิ่มเติม” กำกับ ควรอ่านคู่กับเอกสารต้นฉบับ</p>
+</main>
+</div>
+<script>
+var QZ = [
+// ---------- บทที่ 0/7 ภาพรวม ----------
+{ch:0,s:"ภาพรวม Front-end / Back-end",q:"นักศึกษากล่าวว่า “ส่วนที่ผู้ใช้มองเห็นทั้งหมดคือ Front-end ส่วนที่มองไม่เห็นทั้งหมดคือ Back-end” ข้อใดอธิบายได้ถูกต้องที่สุด",
+ c:["ถูกต้องทุกประการ","ไม่ถูกทั้งหมด เพราะเกณฑ์ที่แท้จริงคือโค้ดทำงานที่ไหนและรับผิดชอบอะไร Front-end เองก็มีส่วนที่มองไม่เห็น","ไม่ถูก เพราะ Back-end คือส่วนที่ผู้ใช้มองเห็น","ถูก เฉพาะเว็บที่ไม่มีฐานข้อมูล"],a:1,
+ ex:"Front-end คือโค้ดที่ทำงานในเบราว์เซอร์ ซึ่งมีส่วนที่มองไม่เห็นด้วย เช่น โค้ด JavaScript ที่ส่ง Request หรือเก็บ state ส่วน Back-end ทำงานบนเซิร์ฟเวอร์ ประมวลผลและคุยกับฐานข้อมูล จึงแบ่งตาม “ที่ทำงานและหน้าที่” ไม่ใช่ตาม “มองเห็นหรือไม่”"},
+{ch:0,s:"ภาพรวม Front-end / Back-end",q:"ระบบ Login ควรตรวจว่า Username และ Password ถูกต้องหรือไม่ที่ส่วนใด",
+ c:["ใน HTML ด้วยแท็ก <form>","ใน CSS","ใน Vue component ฝั่ง Front-end เท่านั้น","ที่ Back-end ซึ่งเข้าถึงฐานข้อมูลผู้ใช้ได้อย่างปลอดภัย"],a:3,
+ ex:"ข้อมูลรหัสผ่านอยู่ในฐานข้อมูล และโค้ด Front-end ผู้ใช้เปิดดูหรือแก้ได้ การตรวจสอบจริงจึงต้องอยู่ที่ Back-end HTML/CSS ทำได้แค่โครงและหน้าตา"},
+{ch:0,s:"ภาพรวม Front-end / Back-end",q:"ข้อใดอธิบาย Full Stack Developer ได้เหมาะสมที่สุด",
+ c:["คนที่ต้องเก่งทุกภาษาและทุกเฟรมเวิร์กที่มีอยู่","คนที่เข้าใจและพัฒนาได้ทั้ง Front-end และ Back-end รวมถึงเชื่อมสองฝั่งเข้าด้วยกัน","คนที่ทำเฉพาะฐานข้อมูล","คนที่ออกแบบกราฟิกหน้าเว็บ"],a:1,
+ ex:"Full Stack คือเข้าใจทั้งเส้นทางตั้งแต่หน้าเว็บ API จนถึงฐานข้อมูล และต่อเข้าหากันได้ ไม่ได้แปลว่าต้องเก่งทุกเทคโนโลยี"},
+{ch:7,s:"ภาพรวม Front-end / Back-end",q:"ผู้ใช้กดปุ่ม “บันทึก” ในหน้าเว็บ Vue ที่ต่อกับ Express ลำดับใดถูกต้อง",
+ c:["Express → ฐานข้อมูล → @click → Vue อัปเดตจอ","@click เรียกฟังก์ชัน → axios ส่ง Request → Express ตรวจและบันทึก → ตอบ Response → Vue ใส่ค่าลง ref แล้วจออัปเดต","Vue บันทึกลงฐานข้อมูลเองโดยตรง → Express แสดงผล","ฐานข้อมูลส่งข้อมูลไปที่ CSS → HTML"],a:1,
+ ex:"Front-end รับเหตุการณ์และส่ง Request, Back-end ประมวลผลและคุยกับฐานข้อมูล แล้วตอบกลับ Front-end นำผลไปแสดงผ่าน Reactivity"},
+{ch:0,s:"ภาพรวม Front-end / Back-end",q:"โค้ดที่มีคำว่า <template>, ref() และ v-for น่าจะเป็นโค้ดฝั่งใด",
+ c:["Back-end ด้วย Express","Front-end ด้วย Vue.js","ฐานข้อมูล","ไฟล์ตั้งค่าเซิร์ฟเวอร์"],a:1,
+ ex:"<template>, ref() และ directive ที่ขึ้นต้นด้วย v- เป็นไวยากรณ์ของ Vue ซึ่งทำงานฝั่ง Front-end ถ้าเจอ express(), req, res, app.get จะเป็นฝั่ง Back-end"},
+
+// ---------- บทที่ 1 JavaScript ----------
+{ch:1,s:"JavaScript ES6+",q:"ผลลัพธ์ของโค้ดนี้คืออะไร",code:"const a = [1, 2];\nconst b = [...a, 3];\na.push(9);\nconsole.log(b);",
+ c:["[1, 2, 3]","[1, 2, 9, 3]","[1, 2, 3, 9]","Error เพราะ a เป็น const"],a:0,
+ ex:"Spread สร้าง Array ใหม่โดยกระจายสมาชิกของ a ณ ตอนนั้น b จึงเป็น [1, 2, 3] และไม่เกี่ยวกับ a อีก การ push ใส่ a ภายหลังไม่กระทบ b (และ push ใส่ const Array ได้ เพราะไม่ใช่การกำหนดค่าใหม่)"},
+{ch:1,s:"JavaScript ES6+",q:"ผลลัพธ์ของโค้ดนี้คืออะไร",code:"const productA = { title: 'Laptop', price: 25000 };\nconst productB = productA;\nproductB.price = 22000;\nconsole.log(productA.price);",
+ c:["25000","22000","undefined","Error"],a:1,
+ ex:"Object เป็น Reference type การเขียน productB = productA ทำให้ทั้งสองชี้ข้อมูลก้อนเดียวกัน แก้ผ่าน productB จึงเห็นผลที่ productA ด้วย (ตรงกับตัวอย่างใน Study Guide)"},
+{ch:1,s:"JavaScript ES6+",q:"ผลลัพธ์ของโค้ดนี้คืออะไร",code:"const x = { n: 1 };\nconst y = { ...x };\ny.n = 5;\nconsole.log(x.n);",
+ c:["5","1","undefined","Error"],a:1,
+ ex:"{ ...x } สร้าง Object ใหม่แล้วคัดลอก property ออกมา x กับ y จึงเป็นคนละก้อน แก้ y.n ไม่กระทบ x.n ที่ยังเป็น 1"},
+{ch:1,s:"JavaScript ES6+",q:"ข้อใดเป็นข้อมูลประเภท Reference Type",
+ c:["Number","String","Boolean","Array"],a:3,
+ ex:"Study Guide แบ่งเป็น Primitive (Number, String, Boolean) ที่เก็บค่าโดยตรง และ Reference (Object, Array) ที่ตัวแปรเก็บตำแหน่งอ้างอิงในหน่วยความจำ"},
+{ch:1,s:"JavaScript ES6+",q:"ฟังก์ชันที่ประกาศด้วยคำว่า async จะคืนค่าออกมาเป็นอะไรเสมอ",
+ c:["String","undefined","Promise","Array"],a:2,
+ ex:"async ระบุว่าฟังก์ชันทำงานแบบ Asynchronous และค่าที่ return จะถูกห่อเป็น Promise เสมอ"},
+{ch:1,s:"JavaScript ES6+",q:"ข้อใดถูกต้องเกี่ยวกับ await ตามเนื้อหาในรายวิชา",
+ c:["ใช้ได้ทุกที่ในโปรแกรม","ใช้หน้าคำสั่งที่คืน Promise และต้องอยู่ในฟังก์ชันที่มี async","ใช้แทน return","ทำให้โปรแกรมทำงานเร็วขึ้นเพราะข้ามการรอ"],a:1,
+ ex:"await สั่งให้รอจน Promise ได้ผลจริงก่อนไปบรรทัดถัดไป และ Study Guide ระบุว่าต้องใช้ภายในฟังก์ชัน async เท่านั้น"},
+{ch:1,s:"JavaScript ES6+",q:"โค้ดนี้จะพิมพ์อะไรออกมาในบรรทัด console.log",code:"async function loadUser() {\n  const user = database.getUserById(101); // ลืม await\n  console.log(user);\n}",
+ c:["ข้อมูลผู้ใช้รหัส 101","Promise ที่ยังรอผล ไม่ใช่ข้อมูลผู้ใช้","101","null เสมอ"],a:1,
+ ex:"getUserById คืน Promise ถ้าไม่ใส่ await ตัวแปร user จะได้ Promise ตัวนั้นทันที ไม่ได้รอผลจริง จึงยังไม่ใช่ข้อมูลผู้ใช้"},
+{ch:1,s:"JavaScript ES6+",q:"ทำไม JavaScript ต้องใช้กลไก Promise / async-await กับงานอย่างการเชื่อมต่อฐานข้อมูล",
+ c:["เพราะ JavaScript ทำงานแบบ Single-thread ถ้ารอเฉย ๆ โปรแกรมจะค้าง","เพราะฐานข้อมูลบังคับ","เพราะทำให้ไม่ต้องเขียน function","เพราะทำให้โค้ดสั้นลงอย่างเดียว"],a:0,
+ ex:"JavaScript ทำงานได้ทีละอย่าง (Single-thread) งานที่ต้องรอนานจึงจัดการผ่าน Promise เพื่อไม่ให้ทั้งโปรแกรมหยุดค้าง"},
+{ch:1,s:"JavaScript ES6+",q:"โค้ดนี้ทำงานได้หรือไม่",code:"const techs = ['HTML'];\ntechs.push('CSS');\nconsole.log(techs);",
+ c:["Error เพราะ const แก้ไม่ได้","ได้ พิมพ์ ['HTML', 'CSS'] เพราะ const ห้ามแค่การกำหนดค่าใหม่ด้วย = ไม่ได้ห้ามแก้ข้างใน","ได้ พิมพ์ ['HTML']","ได้ พิมพ์ ['CSS']"],a:1,
+ ex:"const ป้องกันการเขียน techs = [...] ใหม่ แต่ Array เป็น Reference การเพิ่มสมาชิกข้างในยังทำได้"},
+
+// ---------- บทที่ 2 Express ----------
+{ch:2,s:"Node.js และ Express",q:"Node.js คืออะไร",
+ c:["ภาษาใหม่ที่มาแทน JavaScript","สภาพแวดล้อมที่ทำให้รัน JavaScript นอกเบราว์เซอร์ได้ จึงใช้เขียนเซิร์ฟเวอร์ได้","ฐานข้อมูล","เฟรมเวิร์กสำหรับทำหน้าเว็บอย่างเดียว"],a:1,
+ ex:"Node.js เป็น runtime ที่ทำให้ JavaScript รันบนเซิร์ฟเวอร์ได้ ส่วน Express เป็น Web Framework ที่สร้างบน Node.js อีกชั้น"},
+{ch:2,s:"Node.js และ Express",q:"บรรทัดใดสร้าง instance ของแอป Express",
+ c:["const express = require('express');","const app = express();","app.use(express.json());","app.listen(3000);"],a:1,
+ ex:"require('express') แค่นำเข้าเครื่องมือ การเรียก express() จึงเป็นการสร้างตัวแอป แล้วเก็บไว้ในตัวแปร app"},
+{ch:2,s:"Node.js และ Express",q:"app.use(express.json()) มีไว้เพื่ออะไร",
+ c:["ให้เซิร์ฟเวอร์ส่งข้อมูลกลับเป็น JSON อัตโนมัติ","ติดตั้ง Middleware ให้อ่านข้อมูล JSON ใน Body ของ Request แล้วใช้ผ่าน req.body ได้","เปิดพอร์ต 3000","เชื่อมต่อฐานข้อมูล"],a:1,
+ ex:"โดยปกติ Express ไม่อ่าน JSON ใน Body ให้อัตโนมัติ ต้องติดตั้ง built-in middleware express.json() ผ่าน app.use() ก่อน จึงอ่าน req.body ได้"},
+{ch:2,s:"Node.js และ Express",q:"ส่ง POST พร้อม JSON {\"name\":\"Ann\"} มาที่เซิร์ฟเวอร์นี้ จะเกิดอะไรขึ้น",code:"const app = express();\n\napp.post('/api/users', (req, res) => {\n  res.json({ hello: req.body.name });\n});\napp.listen(3000);",
+ c:["ตอบ { hello: 'Ann' }","req.body เป็น undefined จึงอ่าน .name ไม่ได้และเกิดข้อผิดพลาด เพราะไม่ได้ใช้ express.json()","ตอบ { hello: undefined } เสมอแม้ใส่ express.json()","เซิร์ฟเวอร์ไม่เปิด"],a:1,
+ ex:"ไม่มี app.use(express.json()) Express จึงไม่ได้แปลง Body ให้ req.body เป็น undefined การอ่าน req.body.name ทำให้เกิด TypeError (ฝั่ง Client มักเห็นเป็น 500)"},
+{ch:2,s:"Node.js และ Express",q:"app.listen(3000, () => { ... }) ทำหน้าที่อะไร",
+ c:["สั่งให้เซิร์ฟเวอร์เริ่มทำงานและรอรับการเชื่อมต่อที่พอร์ต 3000 แล้วเรียก callback","ส่ง Request ไปที่พอร์ต 3000","สร้าง route ใหม่ชื่อ 3000","ตั้งเวลา 3000 มิลลิวินาที"],a:0,
+ ex:".listen(port, callback) เปิดเซิร์ฟเวอร์ตามพอร์ตที่กำหนด callback มักใช้พิมพ์ข้อความว่าเซิร์ฟเวอร์พร้อมแล้ว"},
+{ch:2,s:"Node.js และ Express",q:"ข้อใดอธิบาย Middleware ได้ถูกต้อง",
+ c:["ฐานข้อมูลระหว่าง Front-end และ Back-end","ฟังก์ชันที่ Request ต้องผ่านก่อนไปถึง route ปลายทาง เช่น express.json() ที่แปลง Body","คอมโพเนนต์ของ Vue","ไฟล์ CSS"],a:1,
+ ex:"Middleware คือด่านกลางทางที่ประมวลผล Request ก่อนถึง route handler และต้องประกาศด้วย app.use() ก่อน route ที่พึ่งพามัน"},
+
+// ---------- บทที่ 3 Routing ----------
+{ch:3,s:"Routing และ Status Code",q:"route คือ /api/members/:username ถ้า Client เรียก /api/members/somchai จะอ่านคำว่า somchai ได้อย่างไร",
+ c:["req.body.username","req.query.username","req.params.username","res.params.username"],a:2,
+ ex:"ค่าที่ฝังอยู่ในเส้นทางตามชื่อหลังโคลอน (:) อ่านจากออบเจกต์ req.params ตามชื่อที่ตั้งไว้ คือ req.params.username"},
+{ch:3,s:"Routing และ Status Code",q:"เรียก GET /api/courses/CS101 จะได้ค่า id เท่าใด",code:"app.get('/api/courses/:code', (req, res) => {\n  res.json({ id: req.params.courseId });\n});",
+ c:["'CS101'","undefined เพราะชื่อพารามิเตอร์ไม่ตรงกับ :code","'courseId'","Error 400 อัตโนมัติ"],a:1,
+ ex:"route ตั้งชื่อพารามิเตอร์ว่า code ต้องอ่านด้วย req.params.code การอ่าน req.params.courseId จึงได้ undefined (และ JSON จะไม่มี key id)"},
+{ch:3,s:"Routing และ Status Code",q:"route /api/items/:id ถูกเรียกด้วย /api/items/42 ค่า req.params.id เป็นข้อมูลชนิดใด",
+ c:["Number 42","String '42'","Boolean","Array [42]"],a:1,
+ ex:"ทุกอย่างใน URL เป็นข้อความ req.params จึงเป็น String เสมอ ถ้าจะคำนวณต้องแปลงเอง เช่น Number(req.params.id)"},
+{ch:3,s:"Routing และ Status Code",q:"ต้องการสร้างข้อมูลรายวิชาใหม่ใน RESTful API ควรใช้ HTTP Method ใด",
+ c:["GET","POST","PUT","DELETE"],a:1,
+ ex:"GET ดึง, POST สร้างใหม่, PUT แก้ไข, DELETE ลบ"},
+{ch:3,s:"Routing และ Status Code",q:"ต้องการแก้ไขราคาสินค้ารหัส P01 ควรออกแบบเส้นทางแบบใด",
+ c:["GET /api/products/P01","POST /api/products/delete","PUT /api/products/P01","DELETE /api/products"],a:2,
+ ex:"การแก้ไขใช้ PUT และระบุว่าแก้ตัวไหนด้วย route parameter เช่น /api/products/:id"},
+{ch:3,s:"Routing และ Status Code",q:"เซิร์ฟเวอร์สร้างบัญชีผู้ใช้ใหม่ลงฐานข้อมูลสำเร็จ ควรตอบรหัสสถานะใด",
+ c:["200 OK","201 Created","400 Bad Request","500 Internal Server Error"],a:1,
+ ex:"201 Created หมายถึงสร้างข้อมูลรายการใหม่สำเร็จ นิยมใช้กับ POST"},
+{ch:3,s:"Routing และ Status Code",q:"ผู้ใช้กดสมัครสมาชิกโดยไม่กรอกอีเมล เซิร์ฟเวอร์ควรตอบรหัสใด",
+ c:["200","201","400","500"],a:2,
+ ex:"400 Bad Request ใช้เมื่อ Client ส่งข้อมูลมาไม่ครบหรือผิดรูปแบบ ความผิดอยู่ที่ข้อมูลที่ส่งมา"},
+{ch:3,s:"Routing และ Status Code",q:"ฐานข้อมูลล่มระหว่างประมวลผลคำขอ ควรตอบรหัสใด",
+ c:["200","201","400","500"],a:3,
+ ex:"500 Internal Server Error คือข้อผิดพลาดภายในเซิร์ฟเวอร์เอง เช่น โค้ดพังหรือฐานข้อมูลล่ม ไม่ใช่ความผิดของ Client"},
+{ch:3,s:"Routing และ Status Code",q:"ส่ง POST /api/register พร้อม Body เป็น {} (ไม่มี email) จะได้ผลอย่างไร",code:"app.use(express.json());\n\napp.post('/api/register', (req, res) => {\n  if (!req.body.email) {\n    return res.status(400).json({ message: 'กรุณากรอกอีเมล' });\n  }\n  res.status(201).json({ message: 'สมัครสำเร็จ' });\n});",
+ c:["201 และ 'สมัครสำเร็จ'","400 และ 'กรุณากรอกอีเมล'","500","ได้ทั้ง 400 และ 201"],a:1,
+ ex:"req.body.email เป็น undefined เงื่อนไข !req.body.email จึงเป็นจริง ตอบ 400 แล้ว return ออกจากฟังก์ชันทันที บรรทัด 201 จึงไม่ทำงาน"},
+{ch:3,s:"Routing และ Status Code",q:"ข้อใดเลือกใช้ res.json() ได้เหมาะสมกว่า res.send()",
+ c:["ต้องการส่งข้อมูลกลับในรูปแบบ JSON เช่น { status: 'success' }","ต้องการเปิดพอร์ต","ต้องการอ่านค่าจาก URL","ต้องการติดตั้ง middleware"],a:0,
+ ex:"Study Guide ระบุว่า .send() ใช้กับข้อความทั่วไป ส่วน .json() ใช้กับข้อมูลรูปแบบ JSON และใช้คู่กับ .status() เพื่อกำหนดรหัสสถานะได้"},
+{ch:3,s:"Routing และ Status Code",q:"รหัสสถานะกลุ่ม 4xx บอกอะไร",
+ c:["คำขอสำเร็จ","ปัญหาเกิดจากฝั่ง Client เช่น ส่งข้อมูลผิดหรือขอสิ่งที่ไม่มี","ปัญหาภายในเซิร์ฟเวอร์","กำลังเปลี่ยนเส้นทาง"],a:1,
+ ex:"2xx สำเร็จ · 4xx ฝั่ง Client ผิด (เช่น 400, 404) · 5xx ฝั่ง Server ผิด (เช่น 500)"},
+
+// ---------- บทที่ 4 Vue reactivity ----------
+{ch:4,s:"Vue: Reactivity และ ref",q:"กดปุ่ม 2 ครั้ง หน้าจอจะแสดงค่าเท่าใด",code:"<script setup>\nimport { ref } from 'vue';\nconst counter = ref(10);\nfunction increase() {\n  counter.value = counter.value + 5;\n}\n<\/script>\n\n<template>\n  <p>ค่าปัจจุบัน: {{ counter }}</p>\n  <button @click=\"increase\">+5</button>\n</template>",
+ c:["10","15","20","25"],a:2,
+ ex:"เริ่มที่ 10 กดครั้งแรกเป็น 15 กดครั้งที่สองเป็น 20 และ Reactivity ทำให้ {{ counter }} อัปเดตเองทุกครั้ง"},
+{ch:4,s:"Vue: Reactivity และ ref",q:"ใน <script setup> ถ้า const score = ref(0) ข้อใดเพิ่มค่า score ได้ถูกต้อง",
+ c:["score = score + 1","score++","score.value = score.value + 1","score.value() + 1"],a:2,
+ ex:"ref ห่อค่าไว้ใน Object ที่มี property ชื่อ .value ใน script ต้องอ่านและแก้ผ่าน .value เสมอ"},
+{ch:4,s:"Vue: Reactivity และ ref",q:"ใน <template> ต้องการแสดงค่าของ const name = ref('Ann') ควรเขียนแบบใด",
+ c:["{{ name }}","{{ name.value }} เท่านั้น","{{ ref(name) }}","{ name }"],a:0,
+ ex:"ใน template ภายใน {{ }} Vue แกะค่า ref ให้อัตโนมัติ จึงเขียนชื่อตัวแปรได้เลยโดยไม่ต้องใส่ .value"},
+{ch:4,s:"Vue: Reactivity และ ref",q:"ระบบ Reactivity ของ Vue หมายถึงอะไร",
+ c:["หน้าเว็บโหลดเร็วขึ้น","เมื่อข้อมูลในตัวแปร reactive เปลี่ยน หน้าเว็บ (DOM) อัปเดตการแสดงผลให้อัตโนมัติ","เซิร์ฟเวอร์ตอบกลับเร็วขึ้น","ผู้ใช้กดปุ่มได้หลายครั้ง"],a:1,
+ ex:"Reactivity คือหัวใจของ Vue เราแค่เปลี่ยนข้อมูล Vue จะคอยอัปเดต DOM ที่เกี่ยวข้องให้เอง"},
+{ch:4,s:"Vue: Reactivity และ ref",q:"โค้ดนี้มีปัญหาอะไร",code:"<script setup>\nimport { ref } from 'vue';\nconst count = ref(0);\nfunction add() {\n  count = count + 1;\n}\n<\/script>",
+ c:["ไม่มีปัญหา","ต้อง import computed","count เป็น const ที่เก็บ ref จึงกำหนดค่าใหม่ไม่ได้ และต้องแก้ผ่าน count.value","ต้องเขียนใน <template>"],a:2,
+ ex:"count คือกล่อง ref ที่ประกาศด้วย const การเขียน count = ... เป็นการกำหนดค่าใหม่ให้ const จึงเกิด error และถึงจะเป็น let ก็จะทำลายความ reactive ที่ถูกต้องคือ count.value = count.value + 1"},
+
+// ---------- บทที่ 5 Directives ----------
+{ch:5,s:"Vue Directives",q:"Directive ใดใช้ผูกตัวแปรกับช่อง <input> แบบสองทาง (Two-way Data Binding)",
+ c:["v-on","v-model","v-show","v-for"],a:1,
+ ex:"v-model ผูกตัวแปรกับช่องรับข้อมูล พิมพ์แล้วตัวแปรเปลี่ยน และถ้าตัวแปรเปลี่ยน ข้อความในช่องก็เปลี่ยนตาม"},
+{ch:5,s:"Vue Directives",q:"@click=\"save\" มีความหมายเหมือนข้อใด",
+ c:["v-model:click=\"save\"","v-on:click=\"save\"","v-bind:click=\"save\"","v-if=\"save\""],a:1,
+ ex:"@ คือรูปแบบย่อของ v-on ใช้ดักเหตุการณ์จากผู้ใช้ เช่น การคลิก"},
+{ch:5,s:"Vue Directives",q:"เมื่อเงื่อนไขเป็น false ข้อใดถูกต้องเกี่ยวกับ v-if และ v-show",
+ c:["ทั้งคู่ลบแท็กออกจาก DOM","v-if ลบแท็กออกจาก DOM ส่วน v-show ยังมีแท็กอยู่แต่ซ่อนด้วย display: none","v-show ลบแท็กออก ส่วน v-if ซ่อนด้วย CSS","ทั้งคู่ซ่อนด้วย CSS"],a:1,
+ ex:"v-if สร้างหรือลบแท็กจริงตามเงื่อนไข ส่วน v-show คงแท็กไว้ใน DOM ตลอดแล้วสลับการซ่อนด้วย CSS display: none"},
+{ch:5,s:"Vue Directives",q:"ปุ่มเปิดปิดเมนูที่ผู้ใช้กดสลับบ่อยมาก ควรใช้ directive ใดกับตัวเมนู",
+ c:["v-if เพราะลบทิ้งประหยัดกว่า","v-show เพราะแค่สลับ CSS ไม่ต้องสร้างและลบแท็กใหม่ทุกครั้ง","v-for","v-model"],a:1,
+ ex:"ถ้าสลับบ่อย v-show คุ้มกว่าเพราะแท็กอยู่ใน DOM แล้ว แค่เปลี่ยน display ส่วน v-if เหมาะกับเงื่อนไขที่เปลี่ยนไม่บ่อย"},
+{ch:5,s:"Vue Directives",q:"โค้ดนี้ควรเพิ่มอะไรตามหลักการที่ดีของ Vue",code:"<li v-for=\"book in books\">\n  {{ book.name }}\n</li>",
+ c:["v-model=\"book\"","@click=\"book\"",":key=\"book.isbn\" ที่มีค่าไม่ซ้ำกัน","v-show=\"book\""],a:2,
+ ex:"v-for ต้องระบุ :key ที่ไม่ซ้ำกันในแต่ละรอบเสมอ เพื่อให้ Vue จัดการ Virtual DOM ได้แม่นยำ"},
+{ch:5,s:"Vue Directives",q:"ถ้า books มี 3 รายการ โค้ด <li v-for=\"book in books\" :key=\"book.isbn\"> จะสร้าง <li> กี่อัน",
+ c:["1","2","3","0"],a:2,
+ ex:"v-for สร้างแท็กหนึ่งชุดต่อสมาชิกหนึ่งตัวใน Array จึงได้ 3 อัน"},
+{ch:5,s:"Vue Directives",q:"ค่าใดเหมาะเป็น :key ใน v-for ของรายการสินค้าที่ผู้ใช้ลบหรือเรียงใหม่ได้มากที่สุด",
+ c:["รหัสสินค้า (id) ที่ไม่ซ้ำกัน","ข้อความคงที่ 'item' ทุกแถว","ราคาสินค้า","ค่าสุ่มใหม่ทุกครั้งที่วาดหน้าจอ"],a:0,
+ ex:"key ต้องไม่ซ้ำและคงที่ต่อข้อมูลแต่ละชิ้น รหัสสินค้าจึงเหมาะที่สุด ราคาอาจซ้ำได้ ข้อความคงที่ซ้ำทุกแถว ค่าสุ่มเปลี่ยนทุกครั้งทำให้ Vue ติดตามไม่ได้"},
+{ch:5,s:"Vue Directives",q:"พิมพ์คำว่า vue ลงในช่อง input นี้ ข้อความในแท็ก <p> จะเป็นอะไร",code:"<script setup>\nimport { ref } from 'vue';\nconst keyword = ref('');\n<\/script>\n\n<template>\n  <input v-model=\"keyword\" />\n  <p>กำลังค้นหา: {{ keyword }}</p>\n</template>",
+ c:["กำลังค้นหา:","กำลังค้นหา: vue","กำลังค้นหา: keyword","กำลังค้นหา: {{ keyword }}"],a:1,
+ ex:"v-model อัปเดต keyword ทันทีที่พิมพ์ และ {{ keyword }} แสดงค่าล่าสุดผ่าน Reactivity"},
+
+// ---------- บทที่ 6 computed / lifecycle / props ----------
+{ch:6,s:"computed, onMounted, Props/Emit",q:"ข้อดีหลักของ computed เมื่อเทียบกับการเรียกฟังก์ชันธรรมดาใน template คืออะไร",
+ c:["เขียนสั้นกว่าเท่านั้น","จำผลลัพธ์ไว้ (Caching) และคำนวณใหม่เฉพาะเมื่อตัวแปรต้นทางเปลี่ยน","ส่งข้อมูลไปเซิร์ฟเวอร์ได้","ทำงานก่อน Component ถูกสร้าง"],a:1,
+ ex:"computed จดจำผลไว้ ถ้าข้อมูลต้นทางไม่เปลี่ยนก็ใช้ผลเดิม ฟังก์ชันธรรมดาจะคำนวณใหม่ทุกครั้งที่หน้าจอวาดใหม่"},
+{ch:6,s:"computed, onMounted, Props/Emit",q:"total จะแสดงค่าเท่าใด",code:"const books = ref([\n  { isbn: 'B01', price: 290 },\n  { isbn: 'B02', price: 350 }\n]);\nconst total = computed(() =>\n  books.value.reduce((sum, b) => sum + b.price, 0)\n);",
+ c:["290","350","640","0"],a:2,
+ ex:"reduce บวก price ทีละรายการเริ่มจาก 0 ได้ 0 + 290 + 350 = 640 และถ้าเพิ่มหนังสือใน books ค่า total จะคำนวณใหม่เอง"},
+{ch:6,s:"computed, onMounted, Props/Emit",q:"onMounted ทำงานเมื่อใด",
+ c:["ก่อนสร้างตัวแปร ref","ทันทีหลังจาก Component ถูกสร้างและแสดงผลบนหน้าเว็บเรียบร้อยแล้ว","ทุกครั้งที่ผู้ใช้คลิก","เมื่อเซิร์ฟเวอร์เปิดพอร์ต"],a:1,
+ ex:"onMounted เป็น Lifecycle Hook ที่ทำงานอัตโนมัติหลัง Component แสดงผลแล้ว นิยมใช้เป็นจุดเรียก API ครั้งแรก"},
+{ch:6,s:"computed, onMounted, Props/Emit",q:"ต้องการโหลดรายการสินค้าจาก API ทันทีที่เปิดหน้า ควรเขียนคำสั่ง axios.get ไว้ที่ใด",
+ c:["ใน onMounted","ใน computed","ใน v-for","ใน app.listen"],a:0,
+ ex:"Study Guide ระบุว่า onMounted นิยมใช้เป็นจุดเริ่มเรียก API (เช่น Axios) เพื่อดึงข้อมูลมาแสดงครั้งแรก computed ใช้คำนวณค่า ไม่ใช่เรียก API"},
+{ch:6,s:"computed, onMounted, Props/Emit",q:"Component แม่ต้องการส่งชื่อวิชาลงไปให้ Component ลูกแสดง ควรใช้ช่องทางใด",
+ c:["Emit","Props","v-model กับ req.body","onMounted"],a:1,
+ ex:"ข้อมูลจากแม่ลงไปลูกส่งผ่าน Props ส่วน Emit ใช้ในทิศทางกลับ จากลูกขึ้นไปแม่"},
+{ch:6,s:"computed, onMounted, Props/Emit",q:"ปุ่ม “ลงทะเบียน” อยู่ใน Component ลูก แต่รายการที่ลงทะเบียนเก็บอยู่ที่แม่ ลูกควรทำอย่างไร",
+ c:["แก้ค่า props ที่ได้จากแม่โดยตรง","ส่งเหตุการณ์ขึ้นไปบอกแม่ด้วย Emit แล้วให้แม่เป็นคนแก้ข้อมูล","เรียก app.post ใน Component ลูก","ใช้ v-show"],a:1,
+ ex:"ลูกแจ้งเหตุการณ์หรือข้อมูลย้อนกลับไปหาแม่ผ่าน Emit แม่ฟังด้วย @ชื่อเหตุการณ์ แล้วแก้ข้อมูลของตัวเอง หลักจำคือ Props ลง Emit ขึ้น"}
+];
+
+var EX = [
+{t:"แนวคิด",ch:0,
+ q:"นักศึกษาคนหนึ่งกล่าวว่า “Vue.js กับ Node.js เขียนด้วยภาษา JavaScript เหมือนกัน จึงทำหน้าที่เดียวกันและใช้แทนกันได้” จงอธิบายว่าแนวคิดนี้ถูกต้องหรือไม่ พร้อมอธิบายบทบาทที่แตกต่างกันของ Vue.js และ Node.js (Express) และยกตัวอย่างอย่างน้อยหนึ่งกรณีที่แสดงว่าทั้งสองต้องทำงานร่วมกันอย่างไร",
+ r:[["ตอบชัดว่าไม่ถูกต้อง ภาษาเดียวกันไม่ได้แปลว่าหน้าที่เดียวกัน",0.5],
+    ["Vue.js เป็น Front-end ทำงานในเบราว์เซอร์ แสดงผล รับเหตุการณ์จากผู้ใช้ และอัปเดตหน้าจอด้วย Reactivity",0.75],
+    ["Node.js + Express เป็น Back-end ทำงานบนเซิร์ฟเวอร์ สร้าง API ประมวลผล ตรวจสอบ และเชื่อมฐานข้อมูล",0.75],
+    ["ยกตัวอย่างการทำงานร่วมกันเป็นลำดับ เช่น Vue ส่ง Request ด้วย axios → Express ตอบ JSON พร้อม Status → Vue นำไปแสดง",1]],
+ m:"แนวคิดนี้ <b>ไม่ถูกต้อง</b> แม้ทั้งสองใช้ JavaScript แต่ทำงานคนละที่และคนละหน้าที่ Vue.js เป็นเฟรมเวิร์ก Front-end ที่รันในเบราว์เซอร์ ดูแลการแสดงผลและการโต้ตอบ เช่น v-model, @click และระบบ Reactivity ส่วน Node.js เป็น runtime ที่ทำให้ JavaScript รันบนเซิร์ฟเวอร์ และ Express ใช้สร้าง API เช่น app.get / app.post ตรวจสอบข้อมูลและติดต่อฐานข้อมูล <b>ตัวอย่าง</b> หน้ารายวิชาใน Vue เรียก axios.get('/api/courses') ใน onMounted → Express รับที่ app.get('/api/courses') ดึงข้อมูลแล้วตอบ res.status(200).json(...) → Vue เก็บลง courses.value และ v-for แสดงรายการ ถ้าไม่มี Back-end หน้าเว็บก็ไม่มีข้อมูลจริง ถ้าไม่มี Front-end ผู้ใช้ก็ใช้งานไม่ได้"},
+
+{t:"ลำดับการทำงาน",ch:7,
+ q:"หน้าเว็บที่สร้างด้วย Vue.js มีปุ่ม “ดูรายวิชาของฉัน” เมื่อผู้ใช้กดปุ่ม ระบบจะแสดงรหัสวิชาและชื่อวิชาที่ลงทะเบียนไว้ จงอธิบายลำดับการทำงานตั้งแต่ผู้ใช้กดปุ่มจนข้อมูลปรากฏบนหน้าจอ โดยระบุว่าแต่ละขั้นเป็นหน้าที่ของ Front-end หรือ Back-end และใช้คำสั่งหรือกลไกใดของ Vue / Express",
+ r:[["Front: ปุ่มใช้ @click (v-on) เรียกฟังก์ชัน",0.5],
+    ["Front: ส่ง HTTP Request แบบ GET ด้วย axios และใช้ await รอผล",0.5],
+    ["Back: Express รับที่ route เช่น app.get('/api/students/:id/courses') อ่าน req.params แล้วดึงข้อมูลจากฐานข้อมูล",0.75],
+    ["Back: ตอบกลับด้วย res.status(200).json(ข้อมูล) (หรือ 404/500 ถ้าผิดพลาด)",0.5],
+    ["Front: นำข้อมูลใส่ ref ผ่าน .value แล้ว v-for + :key แสดงรายการ โดย Reactivity อัปเดตจอเอง",0.75]],
+ m:"<b>1 (Front)</b> ผู้ใช้กดปุ่ม <code>@click=\"loadCourses\"</code> เรียกฟังก์ชัน <b>2 (Front)</b> ในฟังก์ชัน async ใช้ <code>await axios.get('/api/students/65001/courses')</code> ส่ง Request แบบ GET <b>3 (Back)</b> Express จับคู่ route <code>app.get('/api/students/:id/courses', ...)</code> อ่านรหัสจาก <code>req.params.id</code> แล้ว query ฐานข้อมูล <b>4 (Back)</b> ตอบ <code>res.status(200).json(courses)</code> ถ้าไม่พบนักศึกษาตอบ 404 ถ้าฐานข้อมูลมีปัญหาตอบ 500 <b>5 (Front)</b> นำ <code>res.data</code> ใส่ <code>courses.value</code> แล้ว <code>&lt;li v-for=\"c in courses\" :key=\"c.code\"&gt;</code> แสดงผล โดยไม่ต้องสั่งแก้ HTML เองเพราะ Reactivity"},
+
+{t:"วิเคราะห์โค้ด",ch:2,
+ q:"นักศึกษาเขียน API สมัครสมาชิกดังโค้ดด้านล่าง เมื่อทดสอบส่ง POST พร้อม JSON <code>{\"email\":\"a@mail.com\"}</code> กลับได้ข้อผิดพลาด จงวิเคราะห์สาเหตุ อธิบายผลที่เกิดขึ้นกับ req.body และเสนอวิธีแก้ไขให้ API ทำงานถูกต้องและปลอดภัยขึ้น",
+ code:"const express = require('express');\nconst app = express();\n\napp.post('/api/register', (req, res) => {\n  const email = req.body.email;\n  res.status(201).json({ message: 'สมัครสำเร็จ ' + email });\n});\n\napp.listen(3000);",
+ r:[["ระบุสาเหตุ: ไม่ได้ติดตั้ง middleware app.use(express.json())",1],
+    ["อธิบายผล: Express ไม่แปลง Body ให้ req.body เป็น undefined การอ่าน .email จึงเกิด TypeError (เซิร์ฟเวอร์ตอบ 500)",0.75],
+    ["วิธีแก้: เพิ่ม app.use(express.json()) ไว้ก่อนประกาศ route",0.75],
+    ["เสนอให้ตรวจข้อมูล ถ้าไม่มี email ตอบ 400 Bad Request ก่อนบันทึก",0.5]],
+ m:"สาเหตุคือ <b>ไม่ได้เรียก app.use(express.json())</b> โดยปกติ Express ไม่อ่าน JSON ใน Body ให้อัตโนมัติ <code>req.body</code> จึงเป็น undefined เมื่ออ่าน <code>req.body.email</code> จะเกิด TypeError และ Client ได้ 500 Internal Server Error แก้โดยเพิ่ม <code>app.use(express.json());</code> หลัง <code>const app = express();</code> และก่อน <code>app.post</code> จากนั้นเพิ่มการตรวจ <code>if (!req.body.email) return res.status(400).json({ message: 'กรุณากรอกอีเมล' });</code> เพื่อไม่ให้บันทึกข้อมูลที่ไม่ครบ ถ้าผ่านจึงตอบ 201 Created"},
+
+{t:"Status Code",ch:3,
+ q:"ระบบร้านค้าออนไลน์มีสถานการณ์ต่อไปนี้<ul><li>(ก) ผู้ใช้เปิดดูรายการสินค้าได้สำเร็จ</li><li>(ข) ผู้ดูแลเพิ่มสินค้าใหม่ลงระบบสำเร็จ</li><li>(ค) ผู้ดูแลส่งราคาสินค้าเป็นข้อความ \"abc\"</li><li>(ง) ฐานข้อมูลล่มระหว่างบันทึกคำสั่งซื้อ</li></ul>จงระบุ HTTP Method และ Status Code ที่เหมาะสมของแต่ละสถานการณ์ พร้อมเหตุผล และอธิบายว่าเหตุใดจึงไม่ควรตอบ 200 กลับไปทุกกรณี",
+ r:[["(ก) GET ตอบ 200 OK เพราะดึงข้อมูลสำเร็จ",0.5],
+    ["(ข) POST ตอบ 201 Created เพราะสร้างรายการใหม่สำเร็จ",0.5],
+    ["(ค) ตอบ 400 Bad Request เพราะ Client ส่งข้อมูลผิดรูปแบบ",0.5],
+    ["(ง) ตอบ 500 Internal Server Error เพราะปัญหาเกิดในฝั่งเซิร์ฟเวอร์",0.5],
+    ["อธิบายว่า Status Code ทำให้ Front-end รู้ว่าสำเร็จหรือผิดที่ฝั่งใด แสดงข้อความถูกต้อง และช่วยไล่หาปัญหา ถ้าตอบ 200 หมด Front-end จะเข้าใจผิดว่าสำเร็จ",1]],
+ m:"(ก) <b>GET → 200</b> ดึงข้อมูลสำเร็จ (ข) <b>POST → 201</b> สร้างข้อมูลใหม่สำเร็จ (ค) <b>400</b> ข้อมูลจาก Client ผิดรูปแบบ ราคาต้องเป็นตัวเลข (ง) <b>500</b> ข้อผิดพลาดภายในเซิร์ฟเวอร์ ไม่ใช่ความผิดผู้ใช้ ไม่ควรตอบ 200 ทุกกรณีเพราะ Status Code คือ “ภาษากลาง” ที่บอก Front-end ว่าผลเป็นอย่างไร เช่น axios จะเข้า catch เมื่อได้ 4xx/5xx ทำให้แสดงข้อความแจ้งเตือนได้ถูก ถ้าตอบ 200 หมด หน้าเว็บจะขึ้นว่าสำเร็จทั้งที่ข้อมูลไม่ได้บันทึก และนักพัฒนาไล่หาสาเหตุได้ยาก (2xx สำเร็จ · 4xx Client ผิด · 5xx Server ผิด)"},
+
+{t:"วิเคราะห์โค้ด",ch:4,
+ q:"พิจารณาโค้ด Vue ต่อไปนี้ นักศึกษาต้องการให้กดปุ่มแล้วคะแนนเพิ่มทีละ 10 และแสดงบนหน้าจอ แต่โค้ดทำงานไม่ถูกต้อง จงชี้จุดผิดทั้งหมด อธิบายเหตุผลตามกฎการใช้ ref() และเขียนส่วนที่แก้ไขแล้ว",
+ code:"<script setup>\nimport { ref } from 'vue';\nconst score = ref(0);\n\nfunction addScore() {\n  score = score + 10;\n}\n<\/script>\n\n<template>\n  <p>คะแนน: {{ score.value }}</p>\n  <button @click=\"addScore\">+10</button>\n</template>",
+ r:[["ชี้ว่าใน <script> ต้องแก้ค่าผ่าน .value: score.value = score.value + 10",1],
+    ["อธิบายว่า score เป็นกล่อง ref ที่ประกาศด้วย const การเขียน score = ... จึงผิด (กำหนดค่าใหม่ไม่ได้ และไม่ใช่การแก้ค่าข้างใน)",0.5],
+    ["ชี้ว่าใน <template> ไม่ต้องใส่ .value ควรเขียน {{ score }}",0.75],
+    ["อธิบายเหตุผล: ref ห่อค่าไว้ใน .value และ Vue แกะค่าให้อัตโนมัติใน template",0.75]],
+ m:"จุดผิดที่ 1 ใน <code>&lt;script&gt;</code> เขียน <code>score = score + 10</code> ผิด เพราะ <code>ref()</code> คืน Object ที่เก็บค่าจริงไว้ใน <code>.value</code> และ score ประกาศด้วย const จึงกำหนดใหม่ไม่ได้ ต้องเขียน <code>score.value = score.value + 10</code> จุดผิดที่ 2 ใน <code>&lt;template&gt;</code> ไม่ต้องใส่ .value เพราะ Vue แกะค่า ref ให้อัตโนมัติภายใน {{ }} ควรเขียน <code>&lt;p&gt;คะแนน: {{ score }}&lt;/p&gt;</code> เมื่อแก้แล้ว กดปุ่มแต่ละครั้ง score.value เพิ่ม 10 และ Reactivity อัปเดตตัวเลขบนจอเอง"},
+
+{t:"เปรียบเทียบ",ch:5,
+ q:"ระบบจัดการพนักงานมี 2 ส่วนที่ต้องแสดงหรือซ่อนตามเงื่อนไข<ul><li>(1) เมนูแฮมเบอร์เกอร์บนมือถือที่ผู้ใช้กดเปิดปิดบ่อย</li><li>(2) แผง “อนุมัติใบลา” ที่แสดงเฉพาะผู้ใช้ที่เป็นผู้จัดการ</li></ul>จงอธิบายกลไกการทำงานที่แตกต่างกันของ v-if และ v-show แล้วเลือกใช้ให้เหมาะกับแต่ละส่วนพร้อมเหตุผล",
+ r:[["อธิบาย v-if: สร้างหรือลบแท็กออกจากโครงสร้าง DOM จริงตามเงื่อนไข",0.75],
+    ["อธิบาย v-show: แท็กอยู่ใน DOM ตลอด สลับซ่อนด้วย CSS display: none",0.75],
+    ["(1) เมนูมือถือเลือก v-show เพราะสลับบ่อย แค่เปลี่ยน CSS คุ้มกว่าสร้างลบใหม่",0.75],
+    ["(2) แผงผู้จัดการเลือก v-if เพราะเงื่อนไขเปลี่ยนน้อยและไม่ควรมีแท็กใน DOM ของคนไม่มีสิทธิ์ พร้อมระบุว่าต้องตรวจสิทธิ์ที่ Back-end ด้วย",0.75]],
+ m:"<b>v-if</b> สร้างแท็กเมื่อเงื่อนไขจริงและลบออกจาก DOM เมื่อเท็จ (เหลือแค่คอมเมนต์ตำแหน่ง) <b>v-show</b> สร้างแท็กไว้ครั้งเดียว แล้วสลับ <code>display: none</code> (1) เมนูมือถือใช้ <b>v-show</b> เพราะเปิดปิดบ่อย การสลับ CSS เร็วกว่าสร้างและทำลายแท็กทุกครั้ง (2) แผงอนุมัติใบลาใช้ <b>v-if</b> เพราะสิทธิ์ผู้ใช้แทบไม่เปลี่ยนระหว่างใช้งาน และพนักงานทั่วไปไม่ควรมีแท็กนี้ใน DOM เลย อย่างไรก็ตามการซ่อนหน้าจอไม่ใช่ความปลอดภัย API อนุมัติใบลาที่ Express ต้องตรวจว่าผู้เรียกเป็นผู้จัดการทุกครั้ง"},
+
+{t:"วิเคราะห์โค้ด",ch:5,
+ q:"หน้ารายการสินค้าในตะกร้าเขียนด้วย v-for ดังนี้ ผู้ใช้ลบสินค้าและเรียงลำดับใหม่ได้ บางครั้งหลังลบสินค้า ช่องจำนวนที่ผู้ใช้กรอกไว้ไปแสดงผิดแถว จงวิเคราะห์สาเหตุ เสนอวิธีแก้ และอธิบายว่าเหตุใดไม่ควรใช้ค่าลำดับ (index) เป็น key ในกรณีนี้",
+ code:"<li v-for=\"item in cart\">\n  {{ item.name }}\n  <input type=\"number\" />\n  <button @click=\"remove(item.id)\">ลบ</button>\n</li>",
+ r:[["ระบุว่าขาด :key ใน v-for",1],
+    ["เสนอให้ใช้ค่าที่ไม่ซ้ำและคงที่ เช่น :key=\"item.id\"",0.75],
+    ["อธิบายว่า key ช่วยให้ Vue จับคู่ข้อมูลกับแท็กเดิมใน Virtual DOM ได้แม่นยำ",0.75],
+    ["อธิบายว่า index เปลี่ยนเมื่อลบหรือเรียงใหม่ จึงจับคู่ผิดแถวได้เหมือนเดิม",0.5]],
+ m:"สาเหตุคือ <b>ไม่ได้ระบุ :key</b> Vue จึงพยายามนำแท็กเดิมกลับมาใช้ตามตำแหน่ง เมื่อลบรายการกลางรายการ แท็ก <code>&lt;input&gt;</code> ที่มีค่าเดิมค้างอยู่จึงไปอยู่กับข้อมูลแถวอื่น แก้โดยเขียน <code>&lt;li v-for=\"item in cart\" :key=\"item.id\"&gt;</code> ใช้ค่าที่ไม่ซ้ำและคงที่ต่อสินค้าแต่ละชิ้น เพื่อให้ Vue ติดตามว่าแท็กไหนเป็นของข้อมูลไหนใน Virtual DOM ไม่ควรใช้ index เพราะเมื่อลบสินค้าลำดับที่ 0 ทุกแถวที่เหลือจะได้ index ใหม่ ปัญหาจับคู่ผิดจึงยังเกิดเหมือนเดิม"},
+
+{t:"วิเคราะห์โค้ด",ch:1,
+ q:"ระบบตะกร้าสินค้าต้องการเก็บข้อมูลต้นฉบับไว้เพื่อให้ผู้ใช้กด “ยกเลิกการแก้ไข” ได้ นักศึกษาเขียนโค้ดดังนี้ แต่เมื่อแก้ cart แล้วข้อมูลต้นฉบับเปลี่ยนตามไปด้วย จงอธิบายสาเหตุโดยใช้หลัก Primitive Type และ Reference Type และเสนอวิธีแก้ไข",
+ code:"const original = { owner: 'Ann', total: 1200 };\nconst cart = original;\n\ncart.total = 0;\nconsole.log(original.total); // ได้ 0 ไม่ใช่ 1200",
+ r:[["อธิบายว่า Object เป็น Reference Type ตัวแปรเก็บตำแหน่งอ้างอิงในหน่วยความจำ",0.75],
+    ["อธิบายว่า cart = original ทำให้สองตัวแปรชี้ข้อมูลก้อนเดียวกัน แก้ที่หนึ่งเปลี่ยนทั้งคู่",0.75],
+    ["เปรียบเทียบกับ Primitive (Number, String, Boolean) ที่คัดลอกค่าแยกกันจริง",0.5],
+    ["เสนอวิธีแก้ด้วย Spread: const cart = { ...original } แล้วอธิบายผล",1]],
+ m:"Object เป็น <b>Reference Type</b> ตัวแปร original ไม่ได้เก็บข้อมูลเอง แต่เก็บ “ตำแหน่ง” ของข้อมูลในหน่วยความจำ การเขียน <code>const cart = original</code> จึงคัดลอกแค่ตำแหน่ง ทั้งสองตัวแปรชี้ก้อนเดียวกัน แก้ cart.total จึงเห็นผลที่ original ด้วย ต่างจาก <b>Primitive</b> เช่น <code>let a = 5; let b = a; b = 9;</code> ที่ a ยังเป็น 5 วิธีแก้คือสร้าง Object ใหม่ด้วย Spread <code>const cart = { ...original };</code> ตอนนี้ cart เป็นอีกก้อนหนึ่ง แก้ cart.total = 0 แล้ว original.total ยังเป็น 1200 (ข้อสังเกต spread คัดลอกชั้นเดียว ถ้ามี Object ซ้อนข้างในต้องคัดลอกชั้นในด้วย)"},
+
+{t:"วิเคราะห์ปัญหา",ch:6,
+ q:"หน้าแสดงสินค้า 1,000 รายการทำงานช้าและบางครั้งข้อมูลว่างเปล่า เมื่อตรวจโค้ดพบว่า<ul><li>ใน template เรียก <code>{{ getTotal() }}</code> ซึ่งวนบวกราคาทั้ง 1,000 รายการทุกครั้งที่หน้าจอวาดใหม่ แม้ข้อมูลสินค้าไม่เปลี่ยน</li><li>โหลดข้อมูลสินค้าจาก API โดยไม่ใช้ await และไม่ได้วางไว้ในจุดที่เหมาะสมของวงจรชีวิต Component</li></ul>จงวิเคราะห์ปัญหาทั้งสองส่วน และเสนอแนวทางแก้ไขโดยใช้ความรู้เรื่อง computed, onMounted และ async/await",
+ r:[["ปัญหาที่ 1: ฟังก์ชันใน template คำนวณใหม่ทุกครั้งที่ render จึงช้า",0.5],
+    ["แก้ด้วย computed ซึ่งจำผล (Caching) และคำนวณใหม่เฉพาะเมื่อข้อมูลต้นทางเปลี่ยน",0.75],
+    ["ปัญหาที่ 2: ไม่ await ทำให้ได้ Promise แทนข้อมูลจริง จึงไม่มีข้อมูลแสดง",0.5],
+    ["แก้ด้วยการเรียก API ใน onMounted แบบ async/await แล้วใส่ผลลง ref.value",0.75],
+    ["เสนอการตรวจปัญหาเป็นลำดับ เช่น ดู Network/Status code และจัดการ error ด้วย try/catch",0.5]],
+ m:"<b>ส่วนที่ 1</b> <code>getTotal()</code> เป็นฟังก์ชันธรรมดา ถูกเรียกใหม่ทุกครั้งที่ Vue วาดหน้าจอ แม้สินค้าไม่เปลี่ยนก็วนบวก 1,000 รายการซ้ำ แก้เป็น <code>const total = computed(() =&gt; products.value.reduce((s, p) =&gt; s + p.price, 0))</code> แล้วใช้ <code>{{ total }}</code> computed จำผลไว้และคำนวณใหม่เฉพาะเมื่อ products เปลี่ยน <b>ส่วนที่ 2</b> ถ้าไม่ await ตัวแปรจะได้ Promise ไม่ใช่ข้อมูล ควรเขียน <code>onMounted(async () =&gt; { const res = await axios.get('/api/products'); products.value = res.data; })</code> เพราะ onMounted ทำงานหลัง Component แสดงผลแล้ว เป็นจุดที่ Study Guide แนะนำสำหรับเรียก API ครั้งแรก และควรครอบด้วย try/catch ถ้ายังผิดพลาด ให้ตรวจตามลำดับ: Request ถูกส่งไหม → Status code ที่ได้ (4xx หรือ 5xx) → ข้อมูลที่ Express ตอบ → การใส่ค่าลง .value"},
+
+{t:"ออกแบบระบบ",ch:7,
+ q:"มหาวิทยาลัยต้องการ Web Application ระบบลงทะเบียนเรียน มีความสามารถดังนี้<ul><li>นักศึกษา Login และค้นหารายวิชา</li><li>นักศึกษากดลงทะเบียนและถอนรายวิชา</li><li>อาจารย์ดูรายชื่อนักศึกษาในวิชาของตน</li><li>ระบบเก็บข้อมูลลงฐานข้อมูล</li></ul>หากคุณต้องวางแผนพัฒนาด้วย Vue.js และ Node.js (Express) จงอธิบายว่าส่วนใดควรอยู่ใน Front-end ส่วนใดควรอยู่ใน Back-end พร้อมยกตัวอย่าง Route (Method + เส้นทาง) และ Status Code ที่ใช้ อธิบายว่าสองฝั่งสื่อสารกันอย่างไร และยกตัวอย่างปัญหาหากไม่แยกหน้าที่อย่างเหมาะสม",
+ r:[["Front-end (Vue): หน้าค้นหาใช้ v-model + computed กรอง, รายการใช้ v-for + :key, ปุ่มใช้ @click, แยก Component ด้วย Props/Emit",0.75],
+    ["Back-end (Express): Route เช่น POST /api/login, GET /api/courses, POST /api/enrollments, DELETE /api/enrollments/:id, GET /api/courses/:code/students",0.75],
+    ["ตรวจสอบสิทธิ์และข้อมูลที่ Back-end พร้อม Status เช่น 201 ลงทะเบียนสำเร็จ, 400 ข้อมูลไม่ครบ, 500 ฐานข้อมูลมีปัญหา",0.5],
+    ["อธิบายการสื่อสาร: HTTP Request/Response รูปแบบ JSON ผ่าน axios + async/await, express.json() อ่าน req.body",0.5],
+    ["ยกตัวอย่างปัญหาเมื่อไม่แยกหน้าที่ เช่น ตรวจรหัสผ่านหรือสิทธิ์ที่ Front-end ทำให้ถูกข้ามได้ หรือแก้ไขบำรุงรักษายาก",0.5]],
+ m:"<b>Front-end (Vue)</b> หน้าค้นหาวิชาใช้ <code>v-model</code> ผูกคำค้น และ <code>computed</code> กรองรายการ แสดงด้วย <code>v-for</code> + <code>:key=\"course.code\"</code> ปุ่มลงทะเบียน/ถอนใช้ <code>@click</code> แยก CourseCard เป็น Component ลูกรับข้อมูลผ่าน Props และ Emit เหตุการณ์ enroll ขึ้นไป หน้าอาจารย์ใช้ <code>v-if</code> แสดงเฉพาะผู้มีบทบาทอาจารย์ <b>Back-end (Express)</b> <code>POST /api/login</code> ตรวจรหัสกับฐานข้อมูล · <code>GET /api/courses?q=</code> ค้นหา (200) · <code>POST /api/enrollments</code> ลงทะเบียน (201, ถ้าข้อมูลไม่ครบ 400) · <code>DELETE /api/enrollments/:id</code> ถอน (200) · <code>GET /api/courses/:code/students</code> สำหรับอาจารย์ ต้องตรวจสิทธิ์ทุกครั้ง ฐานข้อมูลมีปัญหาตอบ 500 <b>การสื่อสาร</b> Vue ส่ง Request ด้วย axios + await ส่ง/รับ JSON Express ใช้ <code>express.json()</code> อ่าน req.body และตอบ <code>res.status().json()</code> <b>ถ้าไม่แยกหน้าที่</b> เช่น เช็กรหัสผ่านหรือที่นั่งเต็มใน Vue ผู้ใช้เปิดโค้ดหรือยิง API ตรงเพื่อข้ามได้ ข้อมูลไม่ตรงกัน และแก้ไขระบบภายหลังยากเพราะตรรกะกระจายปนกัน"}
+];
+
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+/* ---------- tiny syntax highlighter ---------- */
+var KW=/^(const|let|var|function|async|await|return|import|from|require|new|if|else|true|false|try|catch|null|undefined)$/;
+function hl(src){
+  var re=/(\/\/[^\n]*|<\!--[\s\S]*?-->|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`[^`]*`)|(\{\{|\}\})|(<\/?[a-zA-Z][\w-]*|\/>|(?<!=)>)|\b(\d+)\b|([A-Za-z_$][\w$]*)/g;
+  var out='',last=0,m;
+  while((m=re.exec(src))){
+    out+=esc(src.slice(last,m.index)); last=re.lastIndex;
+    if(m[1]) out+='<span class="tk-c">'+esc(m[1])+'</span>';
+    else if(m[2]) out+='<span class="tk-s">'+esc(m[2])+'</span>';
+    else if(m[3]) out+='<span class="tk-m">'+esc(m[3])+'</span>';
+    else if(m[4]) out+='<span class="tk-t">'+esc(m[4])+'</span>';
+    else if(m[5]) out+='<span class="tk-n">'+esc(m[5])+'</span>';
+    else if(m[6]) out+= KW.test(m[6])?'<span class="tk-k">'+m[6]+'</span>':esc(m[6]);
+  }
+  return out+esc(src.slice(last));
+}
+function hlAll(root){ (root||document).querySelectorAll('.code pre code:not([data-hl])').forEach(function(c){ c.innerHTML=hl(c.textContent); c.setAttribute('data-hl','1'); }); }
+function codeBlock(src,label,lang){ return '<div class="code"><div class="fh"><span>'+esc(label||'โค้ด')+'</span><span class="lang">'+esc(lang||'')+'</span></div><pre><code>'+esc(src)+'</code></pre></div>'; }
+function langOf(src){ return /<template>|<script setup>|v-|\{\{/.test(src)?'Vue 3':/app\.|express|req\.|res\./.test(src)?'Node.js / Express':'JavaScript'; }
+hlAll();
+
+/* ---------- demo: request simulator ---------- */
+(function(){
+  var S=[
+    {b:'<span class="m-get">GET</span> /api/courses/CS101',req:'GET /api/courses/CS101',read:"route: /api/courses/:code\nreq.params.code = 'CS101'",st:200,res:"{\n  status: 'success',\n  message: 'รหัสวิชาที่ค้นหาคือ CS101'\n}",why:'เส้นทางตรงกับ /api/courses/:code ค่า CS101 จึงเข้าไปอยู่ใน req.params.code แล้วตอบ 200 พร้อม JSON'},
+    {b:'<span class="m-get">GET</span> /api/books?q=vue',req:'GET /api/books?q=vue',read:"route: /api/books\nreq.query.q = 'vue'",st:200,res:"[\n  { isbn: 'B02', name: 'คู่มือ Vue.js 3' }\n]",why:'ค่าหลังเครื่องหมาย ? เป็น query string อ่านด้วย req.query (ไม่ใช่ req.params)'},
+    {b:'<span class="m-post">POST</span> /api/courses',req:"POST /api/courses\nContent-Type: application/json\n\n{ \"name\": \"Web Backend\" }",read:"app.use(express.json()) แปลง Body แล้ว\nreq.body.name = 'Web Backend'",st:201,res:"{ message: 'เพิ่ม Web Backend สำเร็จ' }",why:'สร้างข้อมูลใหม่สำเร็จ จึงตอบ 201 Created ซึ่งคู่กับ POST'},
+    {b:'<span class="m-post">POST</span> ไม่ส่งชื่อวิชา',req:"POST /api/courses\nContent-Type: application/json\n\n{ }",read:"req.body.name = undefined\nif (!name) → เข้าเงื่อนไข",st:400,res:"{ message: 'กรุณาระบุชื่อวิชา' }",why:'Client ส่งข้อมูลไม่ครบ ความผิดอยู่ที่ข้อมูลที่ส่งมา จึงตอบ 400 Bad Request'},
+    {b:'<span class="m-post">POST</span> ลืม express.json()',req:"POST /api/courses\nContent-Type: application/json\n\n{ \"name\": \"Web Backend\" }",read:"ไม่มี app.use(express.json())\nreq.body = undefined\nreq.body.name → TypeError!",st:500,res:"Internal Server Error",why:'โค้ดฝั่งเซิร์ฟเวอร์พังเองเพราะอ่าน property จาก undefined จึงกลายเป็น 500 ทั้งที่ Client ส่งข้อมูลมาถูก'},
+    {b:'<span class="m-del">DELETE</span> /api/courses/XX999',req:'DELETE /api/courses/XX999',read:"req.params.code = 'XX999'\nค้นในฐานข้อมูล → ไม่พบ",st:404,res:"{ message: 'ไม่พบรายวิชา' }",why:'404 Not Found (เพิ่มเติมจาก Study Guide) ใช้เมื่อหาสิ่งที่ขอไม่เจอ'}
+  ];
+  var wrap=document.getElementById('sim-btns'); if(!wrap) return;
+  S.forEach(function(s,i){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.innerHTML=s.b; b.setAttribute('aria-pressed','false'); b.addEventListener('click',function(){pick(i);}); wrap.appendChild(b); });
+  var names={200:'OK',201:'Created',400:'Bad Request',404:'Not Found',500:'Internal Server Error'};
+  function pick(i){ var s=S[i];
+    wrap.querySelectorAll('.chip').forEach(function(b,j){ b.setAttribute('aria-pressed',String(i===j)); });
+    document.getElementById('sim-req').textContent=s.req;
+    document.getElementById('sim-read').textContent=s.read;
+    document.getElementById('sim-status').innerHTML='<span class="status s'+String(s.st)[0]+'">'+s.st+' '+names[s.st]+'</span>';
+    document.getElementById('sim-res').textContent=s.res;
+    document.getElementById('sim-why').textContent=s.why; }
+  pick(0);
+})();
+
+/* ---------- demo: reactivity ---------- */
+(function(){
+  var v=10, out=document.getElementById('rx-out'), log=document.getElementById('rx-log'); if(!out) return;
+  var lines=['counter.value = 10   // ค่าเริ่มต้น'];
+  function draw(){ out.textContent=v; log.textContent=lines.slice(-4).join('\n'); }
+  document.getElementById('rx-btn').addEventListener('click',function(){ var o=v; v+=5; lines.push('counter.value = '+o+' + 5  → '+v+'\nVue เห็นค่าเปลี่ยน → วาด {{ counter }} ใหม่'); draw(); });
+  document.getElementById('rx-reset').addEventListener('click',function(){ v=10; lines=['counter.value = 10   // ค่าเริ่มต้น']; draw(); });
+  draw();
+})();
+
+/* ---------- demo: v-if vs v-show ---------- */
+(function(){
+  var tg=document.getElementById('vx-tg'); if(!tg) return;
+  function draw(){ var on=tg.checked; document.getElementById('vx-val').textContent=String(on);
+    document.getElementById('vx-if').innerHTML= on? esc('<div>\n  <p>สวัสดี</p>\n</div>') : esc('<div>\n  ')+'<span class="gone">'+esc('<\!--v-if-->')+'</span>'+esc('\n</div>')+'\n\n<span class="gone">← แท็ก &lt;p&gt; หายไปจาก DOM</span>';
+    document.getElementById('vx-show').innerHTML= on? esc('<div>\n  <p>สวัสดี</p>\n</div>') : esc('<div>\n  <p ')+'<span class="hid">style="display: none;"</span>'+esc('>สวัสดี</p>\n</div>')+'\n\n<span class="gone">← แท็กยังอยู่ แค่ถูกซ่อน</span>'; }
+  tg.addEventListener('change',draw); draw();
+})();
+
+/* ---------- quiz ---------- */
+(function(){
+  var KEYS=['ก','ข','ค','ง'];
+  function $(id){ return document.getElementById(id); }
+  var start=$('qz-start'), play=$('qz-play'), end=$('qz-end'), scopeSel=$('qz-scope');
+  function CH_ANCHOR(ch){ return '#ch'+ch; }
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(e){ document.body.classList.toggle('in-quiz', e[0].isIntersecting); },{rootMargin:'0px 0px -20% 0px'}).observe($('qz')); }
+  var sets=[]; QZ.forEach(function(q){ if(sets.indexOf(q.s)<0) sets.push(q.s); });
+  sets.forEach(function(s){ var n=QZ.filter(function(q){return q.s===s}).length; var o=document.createElement('option'); o.value=s; o.textContent=s+' · '+n+' ข้อ'; scopeSel.appendChild(o); });
+  var st=null;
+  function save(){ try{ localStorage.setItem('webdev-quiz', JSON.stringify(st)); }catch(e){} }
+  function load(){ try{ return JSON.parse(localStorage.getItem('webdev-quiz')||'null'); }catch(e){ return null; } }
+  function show(w){ start.hidden=w!=='start'; play.hidden=w!=='play'; end.hidden=w!=='end'; }
+  function scrollTop(){ var r=$('qz').getBoundingClientRect(); if(r.top<0||r.top>innerHeight*0.6) $('qz').scrollIntoView({block:'start'}); }
+  function resumeBtn(s){ if(s&&s.order&&s.pos>0&&s.pos<s.order.length){ $('qz-resume-wrap').hidden=false; $('qz-resume').textContent='ทำต่อจากเดิม (ข้อ '+(s.pos+1)+'/'+s.order.length+')'; } }
+  function begin(idx, scope){
+    if($('qz-shuffle').checked){ for(var i=idx.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; } }
+    st={order:idx,pos:0,ans:{},scope:scope,n:QZ.length}; save(); renderQ(); scrollTop();
+  }
+  $('qz-go').addEventListener('click',function(){ var sc=scopeSel.value, idx=[]; QZ.forEach(function(q,i){ if(sc==='all'||q.s===sc) idx.push(i); }); begin(idx, sc==='all'?'ทุกบท':sc); });
+  $('qz-resume').addEventListener('click',function(){ st=load(); if(st){ st.pos>=st.order.length?renderEnd():renderQ(); scrollTop(); } });
+  var saved=load(); if(saved && saved.n!==QZ.length){ saved=null; try{localStorage.removeItem('webdev-quiz')}catch(e){} } resumeBtn(saved);
+
+  function renderQ(){
+    var qi=st.order[st.pos], q=QZ[qi], done=(qi in st.ans);
+    var correct=Object.keys(st.ans).filter(function(k){return st.ans[k]===QZ[k].a}).length;
+    var h='<div class="qz-top"><span>ข้อ '+(st.pos+1)+' / '+st.order.length+'</span><span class="pill" style="--ch:var(--accent)">'+esc(q.s)+'</span><span>ถูกแล้ว '+correct+' ข้อ</span></div>'+
+      '<div class="qz-bar"><i style="width:'+(st.pos/st.order.length*100)+'%"></i></div>'+
+      '<div class="qz-q" id="qz-qtext">'+esc(q.q)+'</div>'+
+      (q.code?'<div class="qz-code">'+codeBlock(q.code,'โค้ดประกอบคำถาม',langOf(q.code))+'</div>':'')+
+      '<fieldset class="qz-opts" aria-labelledby="qz-qtext">';
+    q.c.forEach(function(c,i){ h+='<label class="qz-opt" data-i="'+i+'"><input type="radio" name="qz-opt" id="qz-o'+i+'" value="'+i+'"><span class="k">'+KEYS[i]+'</span><span>'+esc(c)+'</span><span class="mk"></span></label>'; });
+    h+='</fieldset><div id="qz-fb"></div><div class="qz-act"><button class="btn ghost" type="button" id="qz-quit">ออก</button><button class="btn" type="button" id="qz-submit" disabled>ส่งคำตอบ</button></div>';
+    play.innerHTML=h; show('play'); hlAll(play);
+    play.querySelectorAll('input[name="qz-opt"]').forEach(function(r){ r.addEventListener('change',function(){ $('qz-submit').disabled=false; }); });
+    $('qz-submit').addEventListener('click',function(){ var sel=play.querySelector('input[name="qz-opt"]:checked'); if(!sel) return; st.ans[qi]=+sel.value; save(); reveal(q,+sel.value); });
+    $('qz-quit').addEventListener('click',function(){ show('start'); resumeBtn(load()); });
+    if(done){ play.querySelector('#qz-o'+st.ans[qi]).checked=true; reveal(q, st.ans[qi]); }
+  }
+  function reveal(q, pick){
+    var ok=pick===q.a;
+    play.querySelector('.qz-opts').classList.add('locked');
+    play.querySelectorAll('input[name="qz-opt"]').forEach(function(r){ r.disabled=true; });
+    play.querySelectorAll('.qz-opt').forEach(function(l){ var i=+l.dataset.i;
+      if(i===q.a){ l.classList.add('right'); l.querySelector('.mk').textContent='✓ คำตอบที่ถูก'; }
+      else if(i===pick){ l.classList.add('wrong'); l.querySelector('.mk').textContent='✗ ที่คุณเลือก'; } });
+    $('qz-fb').innerHTML='<div class="qz-fb'+(ok?'':' no')+'"><div class="h">'+(ok?'✓ ถูกต้อง':'✗ ยังไม่ถูก · คำตอบคือ '+KEYS[q.a]+'. '+esc(q.c[q.a]))+'</div><div>'+esc(q.ex)+'</div><div class="meta">ทบทวนเนื้อหา: <a href="'+CH_ANCHOR(q.ch)+'">บทที่ '+q.ch+'</a></div></div>';
+    var b=$('qz-submit'), last=st.pos===st.order.length-1, nb=b.cloneNode(true); b.parentNode.replaceChild(nb,b);
+    nb.disabled=false; nb.textContent=last?'ดูคะแนน':'ข้อถัดไป →';
+    nb.addEventListener('click',function(){ st.pos++; save(); if(st.pos>=st.order.length) renderEnd(); else renderQ(); scrollTop(); });
+    nb.focus({preventScroll:true});
+  }
+  function renderEnd(){
+    var tot=st.order.length, right=0, by={}, wrong=[];
+    st.order.forEach(function(qi){ var q=QZ[qi], ok=st.ans[qi]===q.a; if(ok) right++; else wrong.push(qi);
+      by[q.s]=by[q.s]||{r:0,t:0,ch:q.ch}; by[q.s].t++; if(ok) by[q.s].r++; });
+    var pct=Math.round(right/tot*100);
+    var grade= pct>=80?'ยอดเยี่ยม พร้อมสอบแล้ว':pct>=65?'ดีมาก ทบทวนข้อที่ผิดอีกนิด':pct>=50?'ผ่านเกณฑ์ ควรทบทวนบทที่ได้คะแนนน้อย':'ควรกลับไปทบทวนเนื้อหาอีกรอบ';
+    var h='<div class="lbl" style="font-size:.8rem;color:var(--muted)">คะแนนของคุณ · '+esc(st.scope)+'</div><div class="qz-score"><span class="big">'+right+' / '+tot+'</span><span class="pct">'+pct+'%</span></div><div class="qz-grade">'+grade+'</div>';
+    var keys=Object.keys(by);
+    if(keys.length>1){ h+='<div class="tbl qz-break"><table><thead><tr><th>ชุด</th><th class="num">คะแนน</th></tr></thead><tbody>';
+      keys.forEach(function(k){ var b=by[k]; h+='<tr><td><a href="'+CH_ANCHOR(b.ch)+'">'+esc(k)+'</a></td><td class="num">'+b.r+' / '+b.t+'<span class="qz-mini"><i style="width:'+(b.r/b.t*100)+'%"></i></span></td></tr>'; });
+      h+='</tbody></table></div>'; }
+    if(wrong.length){ h+='<h4>ข้อที่ตอบผิด ('+wrong.length+' ข้อ)</h4><div class="qz-wrong">';
+      wrong.forEach(function(qi){ var q=QZ[qi]; h+='<details><summary>'+esc(q.q)+'</summary><div class="ans">'+(q.code?codeBlock(q.code,'โค้ด',langOf(q.code)):'')+'คุณตอบ: '+KEYS[st.ans[qi]]+'. '+esc(q.c[st.ans[qi]])+'<br><b>คำตอบที่ถูก: '+KEYS[q.a]+'. '+esc(q.c[q.a])+'</b><br>'+esc(q.ex)+'</div></details>'; });
+      h+='</div>'; }
+    h+='<div class="qz-act">'+(wrong.length?'<button class="btn ghost" type="button" id="qz-redo">ทำเฉพาะข้อที่ผิด</button>':'')+'<button class="btn" type="button" id="qz-again">เริ่มใหม่</button></div>';
+    end.innerHTML=h; show('end'); hlAll(end);
+    $('qz-again').addEventListener('click',function(){ st=null; try{localStorage.removeItem('webdev-quiz')}catch(e){} $('qz-resume-wrap').hidden=true; show('start'); scrollTop(); });
+    if(wrong.length) $('qz-redo').addEventListener('click',function(){ begin(wrong.slice(),'ทำซ้ำข้อที่ผิด'); });
+  }
+})();
+
+/* ---------- mock written exam ---------- */
+(function(){
+  var list=document.getElementById('ex-list'); if(!list) return;
+  var KEY='webdev-exam', S={};
+  try{ S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ S={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function fmt(n){ return (Math.round(n*100)/100).toString(); }
+  var chName={0:'บทที่ 0',1:'บทที่ 1',2:'บทที่ 2',3:'บทที่ 3',4:'บทที่ 4',5:'บทที่ 5',6:'บทที่ 6',7:'บทที่ 7'};
+  EX.forEach(function(e,i){
+    var s=S[i]||(S[i]={a:'',k:[],shown:false});
+    var el=document.createElement('article'); el.className='exq'; el.id='ex'+(i+1);
+    var h='<div class="hd"><span class="no">ข้อ '+(i+1)+'</span><span class="tags"><span class="tag">'+esc(e.t)+'</span><a class="tag" href="#ch'+e.ch+'">ทบทวน '+chName[e.ch]+'</a></span><span class="pts">3 คะแนน</span></div>'+
+      '<div class="qt">'+e.q+'</div>'+(e.code?codeBlock(e.code,'โค้ดประกอบโจทย์',langOf(e.code)):'')+
+      '<label class="cnt" for="ex-a'+i+'">คำตอบของคุณ</label><textarea id="ex-a'+i+'" placeholder="พิมพ์คำตอบตามโครง: ตอบตรงคำถาม → หลักการ → ตัวอย่าง → ผลกระทบ"></textarea>'+
+      '<div class="row"><button class="btn" type="button" data-act="check">ตรวจคำตอบ</button><span class="cnt" data-cnt></span></div>'+
+      '<div class="rub" hidden><h5>เกณฑ์ให้คะแนน · ติ๊กข้อที่คำตอบของคุณครอบคลุม</h5>';
+    e.r.forEach(function(r,j){ h+='<label><input type="checkbox" id="ex-k'+i+'-'+j+'" data-j="'+j+'"><span>'+esc(r[0])+'</span><span class="w">'+fmt(r[1])+' คะแนน</span></label>'; });
+    h+='<div class="got">ได้ <span data-got>0</span> / 3 คะแนน</div><div class="model"><b>แนวคำตอบตัวอย่าง</b><br>'+e.m+'</div></div>';
+    el.innerHTML=h; list.appendChild(el);
+    var ta=el.querySelector('textarea'), rub=el.querySelector('.rub'), cnt=el.querySelector('[data-cnt]');
+    ta.value=s.a||'';
+    function count(){ var n=ta.value.trim().length; cnt.textContent=n?('พิมพ์แล้ว '+n+' ตัวอักษร'):''; }
+    ta.addEventListener('input',function(){ s.a=ta.value; save(); count(); }); count();
+    el.querySelectorAll('.rub input').forEach(function(cb){ cb.checked=s.k.indexOf(+cb.dataset.j)>=0;
+      cb.addEventListener('change',function(){ var j=+cb.dataset.j; s.k=s.k.filter(function(x){return x!==j}); if(cb.checked) s.k.push(j); save(); tally(); }); });
+    el.querySelector('[data-act="check"]').addEventListener('click',function(){ s.shown=!s.shown; save(); paint(); });
+    function paint(){ rub.hidden=!s.shown; el.classList.toggle('scored',s.shown); el.querySelector('[data-act="check"]').textContent=s.shown?'ซ่อนเกณฑ์และเฉลย':'ตรวจคำตอบ'; if(s.shown) hlAll(rub); tally(); }
+    el._paint=paint; paint();
+  });
+  hlAll(list);
+  function tally(){ var tot=0, done=0;
+    EX.forEach(function(e,i){ var s=S[i]; if(!s) return; var g=0; s.k.forEach(function(j){ if(e.r[j]) g+=e.r[j][1]; });
+      var el=document.getElementById('ex'+(i+1)); var o=el&&el.querySelector('[data-got]'); if(o) o.textContent=fmt(g);
+      if(s.shown){ done++; tot+=g; } });
+    document.getElementById('ex-total').textContent=fmt(tot);
+    document.getElementById('ex-done').textContent='ตรวจแล้ว '+done+' จาก '+EX.length+' ข้อ'; }
+  tally();
+  var rs=document.getElementById('ex-reset'), armed=false;
+  rs.addEventListener('click',function(){
+    if(!armed){ armed=true; rs.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function(){ armed=false; rs.textContent='ล้างคำตอบทั้งหมด'; },4000); return; }
+    armed=false; rs.textContent='ล้างคำตอบทั้งหมด'; S={}; save();
+    EX.forEach(function(e,i){ S[i]={a:'',k:[],shown:false}; var el=document.getElementById('ex'+(i+1)); el.querySelector('textarea').value=''; el.querySelector('[data-cnt]').textContent=''; el.querySelectorAll('.rub input').forEach(function(c){c.checked=false;}); el._paint(); });
+    save(); });
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ document.body.classList.toggle('in-exam', en[0].isIntersecting); },{rootMargin:'0px 0px -20% 0px'}).observe(document.getElementById('exam')); }
+})();
+
+/* ---------- theme ---------- */
+(function(){
+  var root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  var btns=Array.prototype.slice.call(document.querySelectorAll('.theme button'));
+  function current(){ var t=root.getAttribute('data-theme'); return t||(mq&&mq.matches?'dark':'light'); }
+  function sync(){ var c=current(); btns.forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.mode===c)); }); }
+  btns.forEach(function(b){ b.addEventListener('click',function(){ root.setAttribute('data-theme',b.dataset.mode); try{localStorage.setItem('webdev-theme',b.dataset.mode);}catch(e){} sync(); }); });
+  if(mq&&mq.addEventListener) mq.addEventListener('change',sync);
+  sync();
+})();
+
+/* ---------- toc highlight ---------- */
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll('.toc a')), mtoc=document.getElementById('mtoc');
+  links.forEach(function(a){ a.addEventListener('click',function(){ if(mtoc) mtoc.open=false; }); });
+  if(!('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(en){ en.forEach(function(e){ if(e.isIntersecting){ var id=e.target.id; links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+id); }); } }); },{rootMargin:'-35% 0px -60% 0px'});
+  document.querySelectorAll('section.chapter').forEach(function(s){ io.observe(s); });
+})();
+
+</script>
+
+</body>
+</html>
