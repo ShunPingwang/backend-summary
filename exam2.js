@@ -123,49 +123,42 @@ var E2W = [
     h+='</fieldset><div data-fb></div>';
     el.innerHTML=h; mc.appendChild(el);
     el.querySelectorAll('input').forEach(function(r){ r.checked=(S.mc[i]===+r.value);
-      r.addEventListener('change',function(){ if(S.sub) return; S.mc[i]=+r.value; save(); count(); }); });
+      r.addEventListener('change',function(){ if(S.mc[i]!==undefined) return; S.mc[i]=+r.value; save(); paintMc(); }); });
   });
   hlAll(mc);
 
   function answered(){ return E2M.filter(function(q,i){ return S.mc[i]!==undefined; }).length; }
   function mcScore(){ var r=0; E2M.forEach(function(q,i){ if(S.mc[i]===q.a) r++; }); return r; }
-  function count(){ if(!S.sub) info.textContent='ตอบแล้ว '+answered()+' จาก '+E2M.length+' ข้อ'; }
   function paintMc(){
     E2M.forEach(function(q,i){
-      var el=$('e2m'+(i+1)), fb=el.querySelector('[data-fb]'), opts=el.querySelector('.qz-opts'), pick=S.mc[i];
-      el.querySelectorAll('input').forEach(function(r){ r.disabled=S.sub; r.checked=(pick===+r.value); });
-      opts.classList.toggle('locked',S.sub);
+      var el=$('e2m'+(i+1)), fb=el.querySelector('[data-fb]'), pick=S.mc[i], dn=(pick!==undefined);
+      el.querySelectorAll('input').forEach(function(r){ r.disabled=dn; r.checked=(pick===+r.value); });
+      el.querySelector('.qz-opts').classList.toggle('locked',dn);
       el.querySelectorAll('.qz-opt').forEach(function(l){ l.classList.remove('right','wrong'); l.querySelector('.mk').textContent=''; });
-      el.classList.toggle('scored',S.sub);
-      if(!S.sub){ fb.innerHTML=''; return; }
+      el.classList.toggle('scored',dn);
+      if(!dn){ fb.innerHTML=''; return; }
       var ok=pick===q.a;
       el.querySelectorAll('.qz-opt').forEach(function(l){ var j=+l.dataset.i;
         if(j===q.a){ l.classList.add('right'); l.querySelector('.mk').textContent='✓ คำตอบที่ถูก'; }
         else if(j===pick){ l.classList.add('wrong'); l.querySelector('.mk').textContent='✗ ที่คุณเลือก'; } });
       fb.innerHTML='<div class="qz-fb'+(ok?'':' no')+'"><div class="h">'+(ok?'✓ ถูกต้อง +1 คะแนน':(pick===undefined?'— ไม่ได้ตอบ':'✗ ยังไม่ถูก')+' · คำตอบคือ '+KEYS[q.a]+'. '+esc(q.c[q.a]))+'</div><div>'+esc(q.ex)+'</div><div class="meta">ทบทวนเนื้อหา: <a href="#ch'+q.ch+'">บทที่ '+q.ch+'</a></div></div>';
     });
-    subBtn.textContent=S.sub?'ล้างคำตอบตอนที่ 1 แล้วทำใหม่':'ส่งคำตอบตอนที่ 1';
-    subBtn.classList.toggle('ghost',S.sub);
-    if(S.sub){
-      var r=mcScore(), by={};
+    var n=answered(), r=mcScore();
+    info.textContent='ตอบแล้ว '+n+' จาก '+E2M.length+' ข้อ · ถูก '+r+' ข้อ';
+    if(n===E2M.length){
+      var by={};
       E2M.forEach(function(q,i){ by[q.s]=by[q.s]||{r:0,t:0}; by[q.s].t++; if(S.mc[i]===q.a) by[q.s].r++; });
-      info.textContent='ตอนที่ 1 ได้ '+r+' / '+E2M.length+' คะแนน';
       var h='<div class="qz-score"><span class="big">'+r+' / '+E2M.length+'</span><span class="pct">'+Math.round(r/E2M.length*100)+'%</span></div><div class="tbl qz-break"><table><thead><tr><th>หมวด</th><th class="num">คะแนน</th></tr></thead><tbody>';
       Object.keys(by).forEach(function(k){ var b=by[k]; h+='<tr><td>'+esc(k)+'</td><td class="num">'+b.r+' / '+b.t+'<span class="qz-mini"><i style="width:'+(b.r/b.t*100)+'%"></i></span></td></tr>'; });
-      h+='</tbody></table></div><p class="cap">เลื่อนดูเฉลยและคำอธิบายใต้แต่ละข้อได้เลย</p>';
-      res.innerHTML=h; res.hidden=false;
-    } else { res.hidden=true; res.innerHTML=''; count(); }
+      res.innerHTML=h+'</tbody></table></div>'; res.hidden=false;
+    } else { res.hidden=true; res.innerHTML=''; }
+    subBtn.textContent='ล้างคำตอบตอนที่ 1'; subBtn.classList.add('ghost'); subBtn.disabled=(n===0);
     tally();
   }
   var armedSub=false;
   subBtn.addEventListener('click',function(){
-    if(S.sub){
-      if(!armedSub){ armedSub=true; subBtn.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function(){ if(armedSub){ armedSub=false; paintMc(); } },4000); return; }
-      armedSub=false; S.mc={}; S.sub=false; save(); paintMc(); mc.scrollIntoView({block:'start'}); return;
-    }
-    var left=E2M.length-answered();
-    if(left>0 && !armedSub){ armedSub=true; subBtn.textContent='ยังไม่ได้ตอบ '+left+' ข้อ · กดอีกครั้งเพื่อส่ง'; setTimeout(function(){ if(armedSub){ armedSub=false; paintMc(); } },4000); return; }
-    armedSub=false; S.sub=true; save(); paintMc(); res.scrollIntoView({block:'nearest'});
+    if(!armedSub){ armedSub=true; subBtn.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function(){ if(armedSub){ armedSub=false; paintMc(); } },4000); return; }
+    armedSub=false; S.mc={}; save(); paintMc(); mc.scrollIntoView({block:'start'});
   });
 
   E2W.forEach(function(e,i){
@@ -192,14 +185,14 @@ var E2W = [
   hlAll(wr);
 
   function tally(){
-    var p1=S.sub?mcScore():0, p2=0, done=0;
+    var p1=mcScore(), p2=0, done=0;
     E2W.forEach(function(e,i){ var s=S.wr[i]; if(!s) return; var g=0; s.k.forEach(function(j){ if(e.r[j]) g+=e.r[j][1]; });
       var el=$('e2w'+(i+1)), o=el&&el.querySelector('[data-got]'); if(o) o.textContent=fmt(g);
       if(s.shown){ done++; p2+=g; } });
-    $('e2-p1').textContent=S.sub?fmt(p1):'–';
+    $('e2-p1').textContent=fmt(p1);
     $('e2-p2').textContent=fmt(p2);
     $('e2-total').textContent=fmt(p1+p2);
-    $('e2-done').textContent='ปรนัย '+(S.sub?'ส่งแล้ว':'ยังไม่ส่ง')+' · อัตนัยตรวจแล้ว '+done+' จาก '+E2W.length+' ข้อ';
+    $('e2-done').textContent='ปรนัยตอบแล้ว '+answered()+'/'+E2M.length+' · อัตนัยตรวจแล้ว '+done+' จาก '+E2W.length+' ข้อ';
   }
   paintMc();
 
@@ -207,7 +200,7 @@ var E2W = [
   rs.addEventListener('click',function(){
     if(!armed){ armed=true; rs.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(function(){ armed=false; rs.textContent='ล้างคำตอบชุดที่ 2'; },4000); return; }
     armed=false; rs.textContent='ล้างคำตอบชุดที่ 2';
-    S.mc={}; S.sub=false;
+    S.mc={};
     E2W.forEach(function(e,i){ var w=S.wr[i]; w.a=''; w.k=[]; w.shown=false; var el=$('e2w'+(i+1)); el.querySelector('textarea').value=''; el.querySelector('[data-cnt]').textContent=''; el.querySelectorAll('.rub input').forEach(function(c){c.checked=false;}); el._paint(); });
     save();
     paintMc();
