@@ -365,14 +365,26 @@ code{font-family:var(--f-mono);font-size:.86em;padding:1px 5px;border-radius:5px
 .ex-sum .lbl{font-size:.85rem;color:var(--muted)}
 .exq>*,.ex-list>*{min-width:0}
 .exq .qt,.rub label span,.rub .model,.qz-fb,.qz-q{overflow-wrap:anywhere}
-body.in-exam .totop{opacity:0;pointer-events:none}
+body.in-exam .totop,body.in-exam2 .totop,body.in-exam3 .totop{opacity:0;pointer-events:none}
+.bl-wrap{display:inline-flex;align-items:center;gap:2px;vertical-align:baseline}
+.bl-no{font-family:var(--f-body);font-size:.68rem;line-height:1;padding:2px 5px;border-radius:99px;background:var(--ch);color:var(--surface)}
+input.bl{font:inherit;font-family:var(--f-mono);font-size:.84rem;padding:1px 6px;border:0;border-bottom:2px solid var(--ch);border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--ch) 10%,var(--surface));color:var(--ink);min-width:0}
+input.bl:focus-visible{outline:2px solid var(--ch);outline-offset:1px}
+input.bl.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+input.bl.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.bl-key{font-size:.92rem;line-height:1.65;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bl-key b{color:var(--good)}.bl-key.no b{color:var(--bad)}
+.bl-key .your{color:var(--bad);font-size:.85rem}
+#e3-demo .dm b{display:none;color:var(--good)}
+#e3-demo .dm i{font-style:normal;color:var(--ch)}
+#e3-demo.show .dm b{display:inline}#e3-demo.show .dm i{display:none}
 @media (max-width:600px){.exq{padding:14px}.exq .pts{margin-left:0}}
 </style>
 <script>try{var t=localStorage.getItem("webdev-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <div class="topbar"><div class="topbar-row">
   <details id="mtoc">
     <summary>Node.js + Vue.js</summary>
-    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง</span></a></li></ul>
+    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง ชุด 1</span></a></li><li><a href="#exam2"><b>✎2</b><span>ข้อสอบเสมือนจริง ชุด 2</span></a></li><li><a href="#exam3"><b>✎3</b><span>ข้อสอบเสมือนจริง ชุด 3 (เติมโค้ด)</span></a></li></ul>
   </details>
   <div class="theme" role="group" aria-label="โหมดการแสดงผล"><button type="button" data-mode="light" aria-pressed="false" aria-label="โหมดกลางวัน" title="โหมดกลางวัน">☀</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="โหมดกลางคืน" title="โหมดกลางคืน">☾</button></div>
 </div></div>
@@ -382,21 +394,21 @@ body.in-exam .totop{opacity:0;pointer-events:none}
   <nav class="rail" aria-label="สารบัญ">
     <div class="brand">สรุป Node.js + Vue.js<small>เตรียมสอบปลายภาค · เริ่มจากศูนย์</small></div>
     <div class="theme" role="group" aria-label="โหมดการแสดงผล"><button type="button" data-mode="light" aria-pressed="false" aria-label="โหมดกลางวัน" title="โหมดกลางวัน" style="font-size:.95rem;padding:4px 12px">☀</button><button type="button" data-mode="dark" aria-pressed="false" aria-label="โหมดกลางคืน" title="โหมดกลางคืน" style="font-size:.95rem;padding:4px 12px">☾</button></div>
-    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง</span></a></li></ul>
+    <ul class="toc"><li><a href="#ch0"><b>00</b><span>เว็บทำงานอย่างไร</span></a></li><li><a href="#ch1"><b>01</b><span>JavaScript ES6+</span></a></li><li><a href="#ch2"><b>02</b><span>Node.js และ Express</span></a></li><li><a href="#ch3"><b>03</b><span>Routing และ Status Code</span></a></li><li><a href="#ch4"><b>04</b><span>Vue: Reactivity และ ref</span></a></li><li><a href="#ch5"><b>05</b><span>Vue Directives</span></a></li><li><a href="#ch6"><b>06</b><span>computed, onMounted, Props/Emit</span></a></li><li><a href="#ch7"><b>07</b><span>ต่อ Vue เข้ากับ Express</span></a></li><li><a href="#traps"><b>!</b><span>เช็กลิสต์จุดหลอก</span></a></li><li><a href="#quiz"><b>✓</b><span>แบบฝึกหัดปรนัย</span></a></li><li><a href="#exam"><b>✎</b><span>ข้อสอบเสมือนจริง ชุด 1</span></a></li><li><a href="#exam2"><b>✎2</b><span>ข้อสอบเสมือนจริง ชุด 2</span></a></li><li><a href="#exam3"><b>✎3</b><span>ข้อสอบเสมือนจริง ชุด 3 (เติมโค้ด)</span></a></li></ul>
   </nav>
 
 <main>
   <header class="hero" id="top">
     <div class="kicker">สรุปบทเรียน · การพัฒนาเว็บส่วนหลัง (JavaScript, Node.js, Vue.js 3)</div>
     <h1>Node.js กับ Vue.js สำหรับคนเริ่มจากศูนย์</h1>
-    <p class="lede">สรุปจากเอกสาร Study Guide ทั้ง 3 บท แล้วเติมพื้นฐานที่คนไม่เคยเขียนโค้ดต้องรู้ก่อน แต่ละบทเริ่มด้วยใจความสำคัญ ตามด้วยภาพเปรียบเทียบ ตัวอย่างโค้ดพร้อมคำอธิบายทีละบรรทัด และกล่อง “จุดหลอก” ที่ข้อสอบชอบออก ท้ายเว็บมีแบบฝึกหัดปรนัยตรวจได้ทันที และข้อสอบเสมือนจริงแบบข้อเขียน 10 ข้อ 30 คะแนน ตามรูปแบบข้อสอบกลางภาค</p>
+    <p class="lede">สรุปจากเอกสาร Study Guide ทั้ง 3 บท แล้วเติมพื้นฐานที่คนไม่เคยเขียนโค้ดต้องรู้ก่อน แต่ละบทเริ่มด้วยใจความสำคัญ ตามด้วยภาพเปรียบเทียบ ตัวอย่างโค้ดพร้อมคำอธิบายทีละบรรทัด และกล่อง “จุดหลอก” ที่ข้อสอบชอบออก ท้ายเว็บมีแบบฝึกหัดปรนัยตรวจได้ทันที ข้อสอบเสมือนจริงชุดที่ 1 แบบข้อเขียน 10 ข้อ 30 คะแนน และชุดที่ 2 ปรนัย 20 ข้อ (ข้อละ 1 คะแนน) กับอัตนัย 4 ข้อ (ข้อละ 5 คะแนน) รวม 40 คะแนน ตามรูปแบบที่อาจารย์แจ้ง และชุดที่ 3 แนวเติมโค้ดในช่องว่างตามคลิปทบทวนของอาจารย์</p>
     <div class="howto">
       <span><span class="key" style="background:var(--accent)"></span>กล่อง “ใจความสำคัญ” อ่านก่อนเสมอ</span>
       <span><span class="key" style="border:2px solid var(--muted)"></span>“เคล็ดจำ” ช่วยทบทวนก่อนสอบ</span>
       <span><span class="key" style="border:1px solid var(--bad)"></span>“จุดหลอก” ข้อผิดพลาดที่ข้อสอบชอบถาม</span>
       <span><span class="key" style="border:1.5px dashed var(--muted)"></span>“ลองกดดู” ตัวอย่างที่กดเล่นได้</span>
     </div>
-    <nav class="map" aria-label="สารบัญแบบการ์ด"><a href="#ch0" style="--ch:var(--c1)"><span class="n">บทที่ 0</span><span class="t">เว็บทำงานอย่างไร</span><span class="d">Front-end, Back-end, Full Stack</span></a><a href="#ch1" style="--ch:var(--c3)"><span class="n">บทที่ 1</span><span class="t">JavaScript ES6+</span><span class="d">Reference, Spread, async/await</span></a><a href="#ch2" style="--ch:var(--c2)"><span class="n">บทที่ 2</span><span class="t">Node.js และ Express</span><span class="d">express(), middleware, listen</span></a><a href="#ch3" style="--ch:var(--c6)"><span class="n">บทที่ 3</span><span class="t">Routing และ Status Code</span><span class="d">GET/POST/PUT/DELETE, req.params, 200–500</span></a><a href="#ch4" style="--ch:var(--c4)"><span class="n">บทที่ 4</span><span class="t">Vue: Reactivity และ ref</span><span class="d">ref(), .value, {{ }}</span></a><a href="#ch5" style="--ch:var(--c5)"><span class="n">บทที่ 5</span><span class="t">Vue Directives</span><span class="d">v-model, @, v-if/v-show, v-for :key</span></a><a href="#ch6" style="--ch:var(--c1)"><span class="n">บทที่ 6</span><span class="t">computed, onMounted, Props/Emit</span><span class="d">Caching, Lifecycle, แม่-ลูก</span></a><a href="#ch7" style="--ch:var(--c2)"><span class="n">บทที่ 7</span><span class="t">ต่อ Vue เข้ากับ Express</span><span class="d">ลำดับการทำงานเต็มเส้น</span></a><a href="#traps" style="--ch:var(--bad)"><span class="n">ส่วนท้าย</span><span class="t">เช็กลิสต์จุดหลอก</span><span class="d">10 จุดที่ข้อสอบชอบซ่อน</span></a><a href="#quiz" style="--ch:var(--accent)"><span class="n">ส่วนท้าย</span><span class="t">แบบฝึกหัดปรนัย</span><span class="d">50 ข้อ ตรวจทันที เฉลยพร้อมคำอธิบาย</span></a><a href="#exam" style="--ch:var(--c5)"><span class="n">ส่วนท้าย</span><span class="t">ข้อสอบเสมือนจริง</span><span class="d">ข้อเขียน 10 ข้อ 30 คะแนน ตรวจตามเกณฑ์</span></a></nav>
+    <nav class="map" aria-label="สารบัญแบบการ์ด"><a href="#ch0" style="--ch:var(--c1)"><span class="n">บทที่ 0</span><span class="t">เว็บทำงานอย่างไร</span><span class="d">Front-end, Back-end, Full Stack</span></a><a href="#ch1" style="--ch:var(--c3)"><span class="n">บทที่ 1</span><span class="t">JavaScript ES6+</span><span class="d">Reference, Spread, async/await</span></a><a href="#ch2" style="--ch:var(--c2)"><span class="n">บทที่ 2</span><span class="t">Node.js และ Express</span><span class="d">express(), middleware, listen</span></a><a href="#ch3" style="--ch:var(--c6)"><span class="n">บทที่ 3</span><span class="t">Routing และ Status Code</span><span class="d">GET/POST/PUT/DELETE, req.params, 200–500</span></a><a href="#ch4" style="--ch:var(--c4)"><span class="n">บทที่ 4</span><span class="t">Vue: Reactivity และ ref</span><span class="d">ref(), .value, {{ }}</span></a><a href="#ch5" style="--ch:var(--c5)"><span class="n">บทที่ 5</span><span class="t">Vue Directives</span><span class="d">v-model, @, v-if/v-show, v-for :key</span></a><a href="#ch6" style="--ch:var(--c1)"><span class="n">บทที่ 6</span><span class="t">computed, onMounted, Props/Emit</span><span class="d">Caching, Lifecycle, แม่-ลูก</span></a><a href="#ch7" style="--ch:var(--c2)"><span class="n">บทที่ 7</span><span class="t">ต่อ Vue เข้ากับ Express</span><span class="d">ลำดับการทำงานเต็มเส้น</span></a><a href="#traps" style="--ch:var(--bad)"><span class="n">ส่วนท้าย</span><span class="t">เช็กลิสต์จุดหลอก</span><span class="d">10 จุดที่ข้อสอบชอบซ่อน</span></a><a href="#quiz" style="--ch:var(--accent)"><span class="n">ส่วนท้าย</span><span class="t">แบบฝึกหัดปรนัย</span><span class="d">50 ข้อ ตรวจทันที เฉลยพร้อมคำอธิบาย</span></a><a href="#exam" style="--ch:var(--c5)"><span class="n">ส่วนท้าย</span><span class="t">ข้อสอบเสมือนจริง ชุดที่ 1</span><span class="d">ข้อเขียน 10 ข้อ 30 คะแนน ตรวจตามเกณฑ์</span></a><a href="#exam2" style="--ch:var(--c2)"><span class="n">ส่วนท้าย · ใหม่</span><span class="t">ข้อสอบเสมือนจริง ชุดที่ 2</span><span class="d">ปรนัย 20 ข้อ + อัตนัย 4 ข้อ · 40 คะแนน ตามรูปแบบที่อาจารย์แจ้ง</span></a><a href="#exam3" style="--ch:var(--c3)"><span class="n">ส่วนท้าย · ใหม่</span><span class="t">ข้อสอบเสมือนจริง ชุดที่ 3</span><span class="d">แนวเติมโค้ดในช่องว่างตามคลิปอาจารย์ · 40 คะแนน</span></a></nav>
   </header>
 
 <!-- ================= บทที่ 0 ================= -->
@@ -986,7 +998,7 @@ app.listen(3000);</code></pre></div>
 <section class="chapter" id="exam">
   <div class="ch-head">
     <div class="ch-num">✎</div>
-    <div><div class="lbl">ส่วนท้าย</div><h2>ข้อสอบเสมือนจริงปลายภาค 10 ข้อ · 30 คะแนน</h2></div>
+    <div><div class="lbl">ส่วนท้าย</div><h2>ข้อสอบเสมือนจริง ชุดที่ 1 · ข้อเขียน 10 ข้อ 30 คะแนน</h2></div>
     <div class="tldr"><b>รูปแบบ</b> ข้อสอบกลางภาคจริง (วิชา 819708) เป็นข้อเขียน 10 ข้อ 30 คะแนน 3 ชั่วโมง ทุกข้อให้ “อธิบาย วิเคราะห์ ยกตัวอย่าง” จากสถานการณ์หรือโค้ดสั้น ๆ ชุดนี้จึงใช้รูปแบบเดียวกัน แต่เปลี่ยนเนื้อหาเป็น JavaScript, Node.js/Express และ Vue.js ตาม Study Guide <b>วิธีตรวจ</b> พิมพ์คำตอบในช่อง แล้วกด “ตรวจคำตอบ” จะเห็นเกณฑ์ให้คะแนนเป็นข้อ ๆ ติ๊กข้อที่คำตอบของคุณครอบคลุม ระบบรวมคะแนนให้ พร้อมแนวคำตอบตัวอย่าง</div>
   </div>
 
@@ -1006,6 +1018,80 @@ app.listen(3000);</code></pre></div>
     <div><div class="lbl">คะแนนรวมที่ตรวจแล้ว</div><span class="big" id="ex-total">0</span> <span class="lbl">/ 30</span></div>
     <div class="lbl" id="ex-done">ตรวจแล้ว 0 จาก 10 ข้อ</div>
     <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="ex-reset">ล้างคำตอบทั้งหมด</button></div>
+  </div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= ข้อสอบเสมือนจริง ชุดที่ 2 ================= -->
+<section class="chapter" id="exam2" style="--ch:var(--c2)">
+  <div class="ch-head">
+    <div class="ch-num">✎2</div>
+    <div><div class="lbl">ส่วนท้าย · รูปแบบตามที่อาจารย์แจ้ง</div><h2>ข้อสอบเสมือนจริง ชุดที่ 2 · 40 คะแนน</h2></div>
+    <div class="tldr"><b>รูปแบบ</b> ตอนที่ 1 ปรนัย 20 ข้อ ข้อละ 1 คะแนน (20 คะแนน) · ตอนที่ 2 อัตนัย 4 ข้อ ข้อละ 5 คะแนน (20 คะแนน) รวม 40 คะแนน ทุกข้อออกจากเนื้อหาในเอกสาร Study Guide เท่านั้น ไม่มีเนื้อหานอกเอกสาร และไม่ซ้ำกับแบบฝึกหัดปรนัยหรือข้อสอบชุดที่ 1 <b>วิธีทำ</b> ตอนที่ 1 เลือกคำตอบให้ครบทุกข้อก่อน แล้วกด “ส่งคำตอบตอนที่ 1” ครั้งเดียวเหมือนสอบจริง ระบบจึงเฉลยพร้อมคำอธิบาย ตอนที่ 2 พิมพ์คำตอบแล้วกด “ตรวจคำตอบ” ติ๊กเกณฑ์ข้อที่ตอบครอบคลุม (ข้อย่อยละ 1 คะแนน) ระบบรวมคะแนนทั้งชุดให้ที่แถบด้านล่าง</div>
+  </div>
+  <div class="note"><b>หมายเหตุ:</b> เป็นข้อสอบคาดการณ์ที่เขียนจาก Study Guide ไม่ใช่ข้อสอบจริง คำตอบที่เลือกและพิมพ์ไว้เก็บในเบราว์เซอร์นี้เท่านั้น</div>
+
+  <h3><span class="sec">ตอนที่ 1</span>ปรนัย 20 ข้อ · ข้อละ 1 คะแนน</h3>
+  <div class="ex-list" id="e2-mc"></div>
+  <div class="qz-panel" style="margin-top:14px;max-width:860px">
+    <div class="qz-row"><button class="btn" type="button" id="e2-submit">ส่งคำตอบตอนที่ 1</button><span class="cnt" id="e2-mc-info" style="color:var(--muted);font-size:.9rem"></span></div>
+    <div id="e2-mc-res" hidden style="margin-top:14px"></div>
+  </div>
+
+  <h3><span class="sec">ตอนที่ 2</span>อัตนัย 4 ข้อ · ข้อละ 5 คะแนน</h3>
+  <div class="memo"><b>เคล็ดทำข้อเขียน:</b> โจทย์แต่ละข้อมีข้อย่อย ตอบแยกเป็น (ก) (ข) (ค) ให้ครบทุกข้อย่อย ใช้ศัพท์จากเอกสาร เช่น Reference Type, req.params, Built-in Middleware, Two-way Data Binding, Caching และเขียนโค้ดประกอบเมื่อโจทย์ให้เขียน</div>
+  <div class="ex-list" id="e2-wr"></div>
+
+  <div class="ex-sum">
+    <div><div class="lbl">ปรนัย</div><span class="big" id="e2-p1">–</span> <span class="lbl">/ 20</span></div>
+    <div><div class="lbl">อัตนัย</div><span class="big" id="e2-p2">0</span> <span class="lbl">/ 20</span></div>
+    <div><div class="lbl">รวมชุดที่ 2</div><span class="big" id="e2-total">0</span> <span class="lbl">/ 40</span></div>
+    <div class="lbl" id="e2-done"></div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="e2-reset">ล้างคำตอบชุดที่ 2</button></div>
+  </div>
+  <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
+</section>
+
+<!-- ================= ข้อสอบเสมือนจริง ชุดที่ 3 ================= -->
+<section class="chapter" id="exam3" style="--ch:var(--c3)">
+  <div class="ch-head">
+    <div class="ch-num">✎3</div>
+    <div><div class="lbl">ส่วนท้าย · แนวเติมโค้ดตามคลิปอาจารย์</div><h2>ข้อสอบเสมือนจริง ชุดที่ 3 · 40 คะแนน</h2></div>
+    <div class="tldr"><b>ที่มา</b> ในคลิปทบทวนก่อนสอบ (30 พ.ย.) อาจารย์เปิดไฟล์ <code>final.js</code> ที่เป็นโค้ด Express <b>เว้นช่องว่างให้เติม</b> ชุดนี้จึงฝึกแนวนั้นโดยเฉพาะ ตอนที่ 1 ปรนัย 20 ข้อ ข้อละ 1 คะแนน เกือบทุกข้อเป็น “เลือกคำที่เติมในช่อง ___” · ตอนที่ 2 เติมโค้ด 4 ข้อ ข้อละ 5 ช่อง ช่องละ 1 คะแนน พิมพ์คำตอบลงช่องแล้วระบบตรวจให้เอง ทุกข้อมาจาก Study Guide และไม่ซ้ำกับชุดที่ 1–2</div>
+  </div>
+
+  <h3><span class="sec">ตัวอย่าง</span>โค้ดเติมคำที่อาจารย์เปิดในคลิป</h3>
+  <div class="code" id="e3-demo"><div class="fh"><span>final.js · ถอดจากหน้าจอในคลิป</span><span class="lang">Node.js / Express</span></div><pre><code data-hl="1">const express = require('express');
+const app = express();
+const fruits = ['Apple', 'Banana', 'Orange'];
+// เปิดให้อ่าน Body แบบ JSON ได้
+app.use(express.<span class="dm"><i>____</i><b>json</b></span>());
+// เส้นทางสำหรับดึงรายการผลไม้ทั้งหมด
+app.<span class="dm"><i>____</i><b>get</b></span>('/api/fruits', (req, res) =&gt; { res.<span class="dm"><i>____</i><b>json</b></span>(fruits); });
+// เริ่มรัน Server ที่ Port 3000
+app.<span class="dm"><i>____</i><b>listen</b></span>(<span class="dm"><i>____</i><b>3000</b></span>, () =&gt; { console.log('Server is running'); });</code></pre></div>
+  <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ghost" type="button" id="e3-demo-btn">ดูเฉลยช่องว่าง</button><span class="cap" style="margin:0">ลองนึกคำตอบทั้ง 5 ช่องก่อนกดดู</span></div>
+  <div class="memo"><b>เคล็ดเติมช่องว่าง:</b> อ่านคอมเมนต์เหนือบรรทัดก่อนเสมอ อาจารย์บอกใบ้ไว้ในนั้น “อ่าน Body แบบ JSON” = <code>express.json()</code> · “ดึงรายการ” = <code>get</code> · “ส่งข้อมูลกลับ” = <code>res.json</code> · “เริ่มรัน Server ที่ Port” = <code>listen(พอร์ต)</code></div>
+  <div class="note"><b>หมายเหตุ:</b> ชุดนี้อ้างอิงจากโค้ดที่อาจารย์เปิดบนหน้าจอในคลิป และคำใบ้ที่อาจารย์พูดช่วงต้นคลิป (อัตนัย 4 ข้อ ข้อละ 5 คะแนน เป็นการเติมโค้ดง่าย ๆ เน้น Study Guide บทที่ 3 Vue.js) เป็นข้อสอบคาดการณ์ ไม่ใช่ข้อสอบจริง</div>
+
+  <h3><span class="sec">ตอนที่ 1</span>ปรนัย 20 ข้อ · ข้อละ 1 คะแนน</h3>
+  <div class="ex-list" id="e3-mc"></div>
+  <div class="qz-panel" style="margin-top:14px;max-width:860px">
+    <div class="qz-row"><button class="btn" type="button" id="e3-submit">ส่งคำตอบตอนที่ 1</button><span class="cnt" id="e3-mc-info" style="color:var(--muted);font-size:.9rem"></span></div>
+    <div id="e3-mc-res" hidden style="margin-top:14px"></div>
+  </div>
+
+  <h3><span class="sec">ตอนที่ 2</span>เติมโค้ด Vue.js 4 ข้อ · ข้อละ 5 คะแนน</h3>
+  <div class="trap"><b>อาจารย์ใบ้ในคลิป:</b> อัตนัย 4 ข้อเป็น “เติมโค้ดง่าย ๆ” เน้น Study Guide บทที่ 3 (Vue.js) ตอนนี้จึงเป็น Vue ทั้ง 4 ข้อ ครอบคลุม ref/.value, {{ }}, v-on/@, v-model, v-if/v-show, v-for/:key, computed, onMounted และ async/await</div>
+  <div class="memo"><b>วิธีตอบ:</b> พิมพ์เฉพาะคำที่หายไปลงในช่อง เช่น <code>json</code> ไม่ต้องพิมพ์จุดหรือวงเล็บที่มีอยู่แล้ว ตัวพิมพ์เล็กใหญ่ต้องตรง เพราะ JavaScript แยกตัวพิมพ์</div>
+  <div class="ex-list" id="e3-wr"></div>
+
+  <div class="ex-sum">
+    <div><div class="lbl">ปรนัย</div><span class="big" id="e3-p1">–</span> <span class="lbl">/ 20</span></div>
+    <div><div class="lbl">เติมโค้ด</div><span class="big" id="e3-p2">0</span> <span class="lbl">/ 20</span></div>
+    <div><div class="lbl">รวมชุดที่ 3</div><span class="big" id="e3-total">0</span> <span class="lbl">/ 40</span></div>
+    <div class="lbl" id="e3-done"></div>
+    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" type="button" id="e3-reset">ล้างคำตอบชุดที่ 3</button></div>
   </div>
   <a class="backtop" href="#top">↑ กลับไปสารบัญ</a>
 </section>
@@ -1475,6 +1561,8 @@ hlAll();
 })();
 
 </script>
+<script src="exam2.js"></script>
+<script src="exam3.js"></script>
 
 </body>
 </html>
