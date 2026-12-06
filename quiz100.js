@@ -105,10 +105,19 @@ var Q100 = [{"ch":0,"q":"ในรายวิชานี้ Vue.js เป็�
   var KEY='webdev-quiz100', KEYS=['ก','ข','ค','ง'], S=null;
   try{ S=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ S=null; }
   if(!S||typeof S!=='object') S={};
-  S.p=S.p||{}; S.sub=!!S.sub;
+  S.p=S.p||{}; delete S.sub;
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
   function $(id){ return document.getElementById(id); }
   var CH={0:'บทที่ 0 · เว็บทำงานอย่างไร',1:'บทที่ 1 · JavaScript ES6+',2:'บทที่ 2 · Node.js และ Express',3:'บทที่ 3 · Routing และ Status Code',4:'บทที่ 4 · Vue: Reactivity และ ref',5:'บทที่ 5 · Vue Directives',6:'บทที่ 6 · computed, onMounted, Props/Emit',7:'บทที่ 7 · ต่อ Vue เข้ากับ Express',traps:'เช็กลิสต์จุดหลอก'};
+  var TIP={0:'เคล็ดจำ: “Vue อยู่หน้า Express อยู่หลัง JSON คือภาษากลาง” เจอ ref, v-, <template> = Vue (หน้า) · เจอ express(), req, res, app.get = Express (หลัง) และอย่าแยกฝั่งจาก “มองเห็นหรือไม่” ให้ดูว่าโค้ดทำงานที่ไหน',
+    1:'เคล็ดจำ: “async ติดหน้าฟังก์ชัน await ติดหน้างานที่ต้องรอ” · “= กับ Object คือชี้ร่วม ส่วน ... คือกระจายของออกมาใส่กล่องใหม่” · const ห้ามเขียน ตัวแปร = ของใหม่ แต่แก้ property ข้างในได้',
+    2:'เคล็ดจำ 4 บรรทัดเปิดร้าน: “require → express() → use(json) → listen” หยิบเครื่องมือ สร้างร้าน ตั้งด่านแกะพัสดุ เปิดประตูที่พอร์ต · ลืม app.use(express.json()) หรือวางไว้หลัง route แล้ว req.body จะเป็น undefined',
+    3:'เคล็ดจำ: “2 ได้ 4 เธอ 5 ฉัน” 2xx สำเร็จ · 4xx Client ส่งมาผิด · 5xx Server พังเอง และ 201 คู่กับ POST · GET ดึง POST สร้าง PUT แก้ DELETE ลบ · ชื่อหลัง : ต้องตรงกับ req.params.ชื่อ และค่าเป็น String เสมอ',
+    4:'เคล็ดจำ: “สคริปต์ต้องแกะ เทมเพลตแกะให้” ใน <script> ใส่ .value เสมอ · ใน <template> {{ ตัวแปร }} ไม่ต้องใส่ .value · ref() คือกล่องกันขโมย ค่าเปลี่ยนเมื่อไร Vue วาดจอใหม่เอง',
+    5:'เคล็ดจำ: “v-if รื้อบ้าน v-show ปิดม่าน” · “@ ฟัง : ผูก v-model สองทาง v-for ต้องมี key” · v-if เหมาะกับเงื่อนไขที่เปลี่ยนนาน ๆ ครั้ง v-show เหมาะกับการสลับบ่อย · :key ต้องมีโคลอนและไม่ซ้ำ',
+    6:'เคล็ดจำ: “computed จำ ฟังก์ชันลืม” · “Mounted แล้วค่อยโหลด” · “Props ลง Emit ขึ้น” ลูกไม่แก้ props เอง ต้อง emit บอกแม่ · ลำดับ setup → render → onMounted → อัปเดต',
+    7:'ลำดับ 7 ขั้นเมื่อกดบันทึก: พิมพ์ (v-model) → กด (@click) → axios.post + await → express.json() แปลง Body → Route ตรวจ ตอบ 400 หรือ 201 → ใส่ผลลง msg.value → Reactivity ทำให้ v-if แสดงข้อความ · Back-end ต้องตรวจซ้ำเสมอ',
+    traps:'จุดหลอกข้อ 10: อย่าเขียนไวยากรณ์ Backend กับ Frontend ปนกัน req/res/app อยู่ใน Express เท่านั้น ส่วน ref/v-/{{ }} อยู่ใน Vue เท่านั้น ฝั่ง Vue คุยกับ Express ผ่าน axios'};
   function chHref(c){ return c==='traps'?'#traps':'#ch'+c; }
   var filt='all', onlyWrong=false;
 
@@ -124,7 +133,7 @@ var Q100 = [{"ch":0,"q":"ในรายวิชานี้ Vue.js เป็�
     q.c.forEach(function(c,j){ h+='<label class="qz-opt" data-i="'+j+'"><input type="radio" name="q100-'+i+'" value="'+j+'"><span class="k">'+KEYS[j]+'</span><span>'+esc(c)+'</span><span class="mk"></span></label>'; });
     h+='</fieldset><div data-fb></div>';
     el.innerHTML=h; list.appendChild(el);
-    el.querySelectorAll('input').forEach(function(r){ r.addEventListener('change',function(){ if(S.sub) return; S.p[i]=+r.value; save(); paintBar(); }); });
+    el.querySelectorAll('input').forEach(function(r){ r.addEventListener('change',function(){ if(S.p[i]!==undefined) return; S.p[i]=+r.value; save(); paintQ(i); paintRes(); applyFilter(); paintBar(); }); });
   });
   hlAll(list);
 
@@ -142,11 +151,12 @@ var Q100 = [{"ch":0,"q":"ในรายวิชานี้ Vue.js เป็�
   var ow=$('q100-wrong');
   ow.addEventListener('click',function(){ onlyWrong=!onlyWrong; ow.setAttribute('aria-pressed',String(onlyWrong)); applyFilter(); });
 
-  function isWrong(i){ return S.p[i]!==Q100[i].a; }
+  function isWrong(i){ return S.p[i]!==undefined&&S.p[i]!==Q100[i].a; }
+  function anyAns(){ return answered()>0; }
   function applyFilter(){
     var shownCh={};
     Q100.forEach(function(q,i){
-      var show=(filt==='all'||q.ch===filt)&&(!onlyWrong||!S.sub||isWrong(i));
+      var show=(filt==='all'||q.ch===filt)&&(!onlyWrong||isWrong(i));
       $('q100-'+(i+1)).hidden=!show; if(show) shownCh[q.ch]=1;
     });
     list.querySelectorAll('.q100-grp').forEach(function(g){ var c=g.dataset.ch; c=(c==='traps')?c:+c; g.hidden=!shownCh[c]; });
@@ -158,51 +168,49 @@ var Q100 = [{"ch":0,"q":"ในรายวิชานี้ Vue.js เป็�
   function score(){ var r=0; Q100.forEach(function(q,i){ if(S.p[i]===q.a) r++; }); return r; }
   var sub=$('q100-submit'), armed=false, armT=null;
   function paintBar(){
-    var n=answered();
+    var n=answered(), r=score();
     $('q100-ans').textContent=n;
     $('q100-bar').style.width=(n/Q100.length*100)+'%';
-    if(S.sub){ var r=score(); $('q100-sc').textContent=r; $('q100-scwrap').hidden=false; }
-    else $('q100-scwrap').hidden=true;
-    if(!armed){ sub.textContent=S.sub?'ทำใหม่ทั้งหมด':'ส่งคำตอบ'; sub.classList.toggle('ghost',S.sub); }
-    $('q100-next').hidden=S.sub||n===Q100.length;
+    $('q100-sc').textContent=r; $('q100-scwrap').hidden=(n===0);
+    if(!armed){ sub.textContent='ทำใหม่ทั้งหมด'; }
+    sub.disabled=(n===0);
+    $('q100-next').hidden=(n===Q100.length);
+    ow.hidden=(n===0);
   }
-  function paintAll(){
-    Q100.forEach(function(q,i){
-      var el=$('q100-'+(i+1)), fb=el.querySelector('[data-fb]'), pick=S.p[i];
-      el.querySelectorAll('input').forEach(function(r){ r.disabled=S.sub; r.checked=(pick===+r.value); });
-      el.querySelector('.qz-opts').classList.toggle('locked',S.sub);
-      el.querySelectorAll('.qz-opt').forEach(function(l){ l.classList.remove('right','wrong'); l.querySelector('.mk').textContent=''; });
-      el.classList.toggle('scored',S.sub);
-      if(!S.sub){ fb.innerHTML=''; return; }
-      var ok=pick===q.a;
-      el.querySelectorAll('.qz-opt').forEach(function(l){ var j=+l.dataset.i;
-        if(j===q.a){ l.classList.add('right'); l.querySelector('.mk').textContent='✓ คำตอบที่ถูก'; }
-        else if(j===pick){ l.classList.add('wrong'); l.querySelector('.mk').textContent='✗ ที่คุณเลือก'; } });
-      fb.innerHTML='<div class="qz-fb'+(ok?'':' no')+'"><div class="h">'+(ok?'✓ ถูกต้อง':(pick===undefined?'— ไม่ได้ตอบ':'✗ ยังไม่ถูก')+' · คำตอบคือ '+KEYS[q.a]+'. '+esc(q.c[q.a]))+'</div><div>'+esc(q.ex)+'</div><div class="meta">ทบทวนเนื้อหา: <a href="'+chHref(q.ch)+'">'+esc(CH[q.ch])+'</a></div></div>';
-    });
-    var res=$('q100-res');
-    if(S.sub){
-      var r=score(), by={};
-      Q100.forEach(function(q,i){ var k=q.ch; by[k]=by[k]||{r:0,t:0}; by[k].t++; if(S.p[i]===q.a) by[k].r++; });
-      var pct=Math.round(r/Q100.length*100);
-      var msg=pct>=80?'ดีมาก พร้อมสอบแล้ว ทบทวนเฉพาะข้อที่ผิดอีกรอบก็พอ':pct>=60?'ผ่านเกณฑ์ กดดู “เฉพาะข้อที่ผิด” แล้วกลับไปอ่านบทที่คะแนนต่ำ':'ยังต้องทบทวนเพิ่ม เริ่มจากบทที่ได้คะแนนน้อยที่สุดในตารางด้านล่าง';
-      var h='<div class="qz-score"><span class="big">'+r+' / '+Q100.length+'</span><span class="pct">'+pct+'% · ไม่ได้ตอบ '+(Q100.length-answered())+' ข้อ</span></div><p style="margin:8px 0 0">'+msg+'</p><div class="tbl qz-break"><table><thead><tr><th>หมวด</th><th class="num">คะแนน</th></tr></thead><tbody>';
-      chs.forEach(function(k){ var b=by[k]; h+='<tr><td><a href="'+chHref(k)+'">'+esc(CH[k])+'</a></td><td class="num">'+b.r+' / '+b.t+'<span class="qz-mini"><i style="width:'+(b.r/b.t*100)+'%"></i></span></td></tr>'; });
-      res.innerHTML=h+'</tbody></table></div>'; res.hidden=false;
-      ow.hidden=false;
-    } else { res.hidden=true; res.innerHTML=''; ow.hidden=true; onlyWrong=false; ow.setAttribute('aria-pressed','false'); }
-    applyFilter(); paintBar();
+  function paintQ(i){
+    var q=Q100[i], el=$('q100-'+(i+1)), fb=el.querySelector('[data-fb]'), pick=S.p[i], dn=(pick!==undefined);
+    el.querySelectorAll('input').forEach(function(r){ r.disabled=dn; r.checked=(pick===+r.value); });
+    el.querySelector('.qz-opts').classList.toggle('locked',dn);
+    el.querySelectorAll('.qz-opt').forEach(function(l){ l.classList.remove('right','wrong'); l.querySelector('.mk').textContent=''; });
+    el.classList.toggle('scored',dn);
+    if(!dn){ fb.innerHTML=''; return; }
+    var ok=pick===q.a;
+    el.querySelectorAll('.qz-opt').forEach(function(l){ var j=+l.dataset.i;
+      if(j===q.a){ l.classList.add('right'); l.querySelector('.mk').textContent='✓ คำตอบที่ถูก'; }
+      else if(j===pick){ l.classList.add('wrong'); l.querySelector('.mk').textContent='✗ ที่คุณเลือก'; } });
+    fb.innerHTML='<div class="qz-fb'+(ok?'':' no')+'"><div class="h">'+(ok?'✓ ถูกต้อง +1 คะแนน':'✗ ยังไม่ถูก · คำตอบที่ถูกคือ '+KEYS[q.a]+'. '+esc(q.c[q.a]))+'</div>'+
+      (ok?'':'<div>คุณเลือก '+KEYS[pick]+'. '+esc(q.c[pick])+'</div>')+
+      '<div><b>คำอธิบาย:</b> '+esc(q.ex)+'</div>'+
+      '<div class="nt"><b>อธิบายเพิ่มเติม · '+esc(CH[q.ch].split(' · ')[0])+'</b> '+esc(TIP[q.ch])+'</div>'+
+      '<div class="meta">ทบทวนเนื้อหา: <a href="'+chHref(q.ch)+'">'+esc(CH[q.ch])+'</a></div></div>';
   }
+  function paintRes(){
+    var res=$('q100-res'), n=answered();
+    if(n!==Q100.length){ res.hidden=true; res.innerHTML=''; return; }
+    var r=score(), by={};
+    Q100.forEach(function(q,i){ var k=q.ch; by[k]=by[k]||{r:0,t:0}; by[k].t++; if(S.p[i]===q.a) by[k].r++; });
+    var pct=Math.round(r/Q100.length*100);
+    var msg=pct>=80?'ดีมาก พร้อมสอบแล้ว ทบทวนเฉพาะข้อที่ผิดอีกรอบก็พอ':pct>=60?'ผ่านเกณฑ์ กด “เฉพาะข้อที่ผิด” แล้วกลับไปอ่านบทที่คะแนนต่ำ':'ยังต้องทบทวนเพิ่ม เริ่มจากบทที่ได้คะแนนน้อยที่สุดในตารางด้านล่าง';
+    var h='<div class="lbl" style="color:var(--muted)">ทำครบ 100 ข้อแล้ว · สรุปผล</div><div class="qz-score"><span class="big">'+r+' / '+Q100.length+'</span><span class="pct">'+pct+'%</span></div><p style="margin:8px 0 0">'+msg+'</p><div class="tbl qz-break"><table><thead><tr><th>หมวด</th><th class="num">คะแนน</th></tr></thead><tbody>';
+    chs.forEach(function(k){ var b=by[k]; h+='<tr><td><a href="'+chHref(k)+'">'+esc(CH[k])+'</a></td><td class="num">'+b.r+' / '+b.t+'<span class="qz-mini"><i style="width:'+(b.r/b.t*100)+'%"></i></span></td></tr>'; });
+    res.innerHTML=h+'</tbody></table></div>'; res.hidden=false;
+  }
+  function paintAll(){ Q100.forEach(function(q,i){ paintQ(i); }); paintRes(); applyFilter(); paintBar(); }
 
   function disarm(){ armed=false; clearTimeout(armT); paintBar(); }
   sub.addEventListener('click',function(){
-    if(!S.sub){
-      var left=Q100.length-answered();
-      if(left>0&&!armed){ armed=true; sub.textContent='ยังไม่ได้ตอบ '+left+' ข้อ · กดอีกครั้งเพื่อส่ง'; armT=setTimeout(disarm,5000); return; }
-      armed=false; clearTimeout(armT); S.sub=true; save(); paintAll(); $('q100-res').scrollIntoView({block:'start',behavior:'smooth'}); return;
-    }
     if(!armed){ armed=true; sub.textContent='กดอีกครั้งเพื่อล้างคำตอบและทำใหม่'; armT=setTimeout(disarm,4000); return; }
-    armed=false; clearTimeout(armT); S={p:{},sub:false}; save(); paintAll(); $('quiz100').scrollIntoView({block:'start'});
+    armed=false; clearTimeout(armT); S={p:{}}; onlyWrong=false; ow.setAttribute('aria-pressed','false'); save(); paintAll(); $('quiz100').scrollIntoView({block:'start'});
   });
   $('q100-next').addEventListener('click',function(){
     for(var i=0;i<Q100.length;i++){ if(S.p[i]===undefined){ var el=$('q100-'+(i+1));
